@@ -1,5 +1,15 @@
 
+#########################################3
+#########################################
 
+Write a prompt to ask Claude Code to: 1) implement the defensible wording improvements only 2) use[]{.mark} to highlight in yellow the text that was updated, keeping the legacy text in commented lines for tracking; 3) include, in commented lines, pending updates to tackle reviewers' comments not yet implemented, but no render in word document; 4) if possible in rendering the word document show the legacy text in a Word comment bubble. 5) This is the final version; write in a style so omit text like The machine-readable companion (tables/TS10_Calibration_Detail.csv) be rendered; keep in commented lines for tracking
+6) tackle potential discrepancies between updated text and current, prevailing updated one 
+Implement minimal defensible wording updates, not a full refactor. Avoid touching unrelated text or elements
+Update only the artifacts.Rmd and manuscript.Rmd
+You can review the codebase in code/ for context but not cite or alter anything there
+
+
+Export the prompt as a .md file
 #########################################3
 #########################################
 

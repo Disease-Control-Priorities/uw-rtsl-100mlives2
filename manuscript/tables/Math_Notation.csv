@@ -24,7 +24,7 @@ $\rho_{CF}$,Case-fatality reduction factor per unit coverage gained,static_conte
 $\Delta SBP_{\text{treated}}$,Expected SBP reduction among newly controlled hypertensives,static_content
 $f_{\text{scale}}(t)$,Generic scale-up function mapping $t$ to $C_t$,static_content
 *Sodium Reduction*,"",static_content
-"$S_{\text{current}}, S_{\text{target}}$",Current and target sodium intake (g/day),static_content
+"$S_{\text{current}}, S_{\text{target}}$",Current sodium intake and target reduction in intake (g/day),static_content
 $S_{\text{eff}}$,Sodium reduction parameter,static_content
 $S_{\text{reduction}}$,Time-varying sodium reduction,static_content
 $\Delta SBP$,Blood pressure reduction from sodium,static_content

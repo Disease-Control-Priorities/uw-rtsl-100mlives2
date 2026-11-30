@@ -195,7 +195,12 @@ sensitivity results (Table S8) are reproduced from the stage-8 runs (section 19)
 results (Kontis-methods replications, counterfactual runs) come from runs with the legacy
 two-pass calibration and the earlier independently forecast (Lee-Carter) mortality trends: they predate the
 single-pass calibration in `code/5. calibration.R` and the coherent trends, and are not consistent with the
-current model outputs until regenerated. Tables that
+current model outputs until regenerated. Since the 2026-11 wording revision, the preserved Results, Discussion and
+Comparison values that lack a current supporting output (`pct_tfa_o70_range`, `pct_tfa_reg_sa`,
+`htn_2040_vs_2050_gain_M`, `tfa_india_ban_word`, `tfa_ihd_high_regions_pct`, `kontis_methods_htn_M_r0`,
+`kontis_methods_china_text_M`, `kontis_methods_tfa_text`, `tfa_bans_since_2017_M`, `tfa_india_ban_M`) and the Table 1
+hypertension baseline are no longer rendered: their legacy text is kept in hidden comments in the manuscript, so
+`legacy` below is the last displayed value for those items. Tables that
 combine statuses are `mixed`; their cell-level status is in the CSV `status` column and in the workbook
 shading. `legacy` is the value currently displayed in the manuscript/workbook: it is the kept value for
 non-reproduced items and the comparison baseline for reproduced ones. Input codes are defined in the
@@ -853,7 +858,8 @@ Baseline column: 2025 population-weighted means over the 190 countries, weights 
 summed over all ages in `POP` (report chunks `out-policy-salt`, `out-policy-tf`, `out-policy-statins`).
 TFA uses the report's definition (GBD 2024 intake at ages 50-54 from `TFAD`, both sexes), which reproduces
 the legacy 0.4%; the 2025 scenario baseline in `TFAS` is lower (countries with bans are set to 0) and is
-printed below. The hypertension baseline (37%) is preserved: no repo input reproduces it.
+printed below. The hypertension baseline (37%) is not reproduced by any repo input; since the 2026-11 wording
+revision, Table 1 describes that baseline qualitatively and keeps the 37% text in an R comment (REV-T1-HTN-BASELINE).
 
 ```{r table1}
 w19 <- POP[year_id == 2019, .(w = sum(Nx, na.rm = TRUE)), by = location][location %in% locs]
@@ -879,26 +885,57 @@ knitr::kable(data.table(item = names(t1_base), value = signif(t1_base, 6)), capt
 knitr::kable(t1_alt[, .(item, value = signif(value, 3))], caption = "Table 1: alternative baselines (not used; for the authors)")
 
 # Static columns: legacy workbook T1_Scenarios!A3:G7 (author-written)
+# ---- 2026-11 wording revision (manuscript reviewer comments; values and calculations unchanged) ----
+# REVISION_ID: REV-T1-RR-LABELS (R3.7, R3.11). Labels checked against the stage-7 runner and section 20:
+#   - Hypertension row: IR effects are SBP-category-specific (not age-specific) Ettehad RRs per 10 mmHg (totals shown);
+#     CF is reduced by cause-specific factors per unit of additional control (0.24 IHD, 0.36 ischemic stroke,
+#     0.76 hemorrhagic stroke, 0.20 HHD), not by an RR per 10 mmHg.
+#   - Sodium row: the values are the same Ettehad RRs per 10 mmHg SBP reduction, applied to the SBP reduction
+#     from lower sodium intake (2.8 mmHg per g/day with raised BP, 1.0 otherwise), not RRs per 1 g/day.
+#   - Statin row: the model uses IR 0.74 (IHD) and 0.80 (ischemic stroke) and CF 0.80 (IHD) and 0.96 (ischemic
+#     stroke, applied to the 60% atherosclerotic share); IR effects are scaled by the glucose-attributable fraction.
+#   LEGACY_TEXT (RR column):
+#     "IR per 10 mmHg reduction in SBP (age-specific/SBP- specific)\nCF per 10 mmHg reduction in SBP\nCF/IR: 0.83 IHD\nCF/IR 0.73 stroke\nCF/IR 0.72 HHD"
+#     "IR per 1 g/day reduction in sodium intake:\nIR: 0.83 IHD\nIR 0.73 stroke\nIR 0.72 HHD"
+#     "CF: 0.8 IHD Everybody. Ischemic stroke (100%) with atherosclerotic cause (60% fixed)\nIR: 0.78 Applied only to the proportion with Diabetes AF"
+# REVISION_ID: REV-T1-STATIN-POPULATION (R2.4, R3.14). One coverage path applies to primary prevention (adults 40+
+#   with diabetes, incidence) and secondary prevention (adults 40+ with IHD or ischemic stroke, case fatality).
+#   LEGACY_TEXT (Risk population, statins): "Adults 40+ with prior IHD or stroke (secondary)"
+#   REVIEW_PENDING: both pathways use the same primary-prevention baseline uptake (Baseline column), so the
+#   secondary-prevention baseline denominator is unresolved; secondary-prevention coverage data would be needed.
+# REVISION_ID: REV-T1-HTN-BASELINE (REPRO_PENDING). The 37% has no source in the repo inputs (the model input gives
+#   19% control among all adults with hypertension in 2025); it is moved to this comment and the cell describes the
+#   country-specific baseline instead. LEGACY_TEXT (Baseline level, hypertension):
+#   "37 % of hypertensives treated to SBP < 140 mmHg"
+# REVISION_ID: REV-T1-TFA-PATTERN (R3.9). TFA intake falls to the target in one step in 2028 (tfa_policy_start_year).
+#   LEGACY_TEXT (Scale-up pattern, TFA): "Linear"
 t1 <- data.table(
   Intervention = c("Improved Hypertension Control", "Population Sodium Reduction", "TFA Elimination", "Improved Statin Uptake"),
   `Outcomes Impacted` = c("IHD, Ischemic Stroke, Hemorrhagic Stroke, Hypertensive Heart Disease",
                           "IHD, Ischemic Stroke, Hemorrhagic Stroke, Hypertensive Heart Disease", "IHD", "IHD and Ischemic Stroke"),
-  RR = c("IR per 10 mmHg reduction in SBP (age-specific/SBP- specific)\nCF per 10 mmHg reduction in SBP\nCF/IR: 0.83 IHD\nCF/IR 0.73 stroke\nCF/IR 0.72 HHD",
-         "IR per 1 g/day reduction in sodium intake:\nIR: 0.83 IHD\nIR 0.73 stroke\nIR 0.72 HHD",
+  RR = c("IR per 10 mmHg reduction in SBP (SBP-category-specific)\nIR: 0.83 IHD\nIR 0.73 stroke\nIR 0.72 HHD\nCF: reduced in proportion to additional control (cause-specific factors; Supplement)",
+         "IR per 10 mmHg reduction in SBP, applied to the SBP reduction from lower sodium intake (2.8 mmHg per g/day with raised BP, 1.0 mmHg otherwise):\nIR: 0.83 IHD\nIR 0.73 stroke\nIR 0.72 HHD",
          "CF: 1.07-1.21per 1 %E energy from industrial (Age dependent)",
-         "CF: 0.8 IHD Everybody. Ischemic stroke (100%) with atherosclerotic cause (60% fixed)\nIR: 0.78 Applied only to the proportion with Diabetes AF"),
-  `Risk population` = c("Adults 20 + y with hypertension", "Adults 20 +", "Adults 20 +", "Adults 40+ with prior IHD or stroke (secondary)"),
-  `Baseline level (2025)` = c("37 % of hypertensives treated to SBP < 140 mmHg",   # REPRO_PENDING: source not identified
+         "CF: 0.80 IHD; 0.96 ischemic stroke, applied to the atherosclerotic share (60%)\nIR: 0.74 IHD; 0.80 ischemic stroke, scaled by the fraction attributable to high fasting plasma glucose (approximating people with diabetes)"),
+  `Risk population` = c("Adults 20 + y with hypertension", "Adults 20 +", "Adults 20 +",
+                        "Adults 40+ with diabetes (primary prevention) or with IHD or ischemic stroke (secondary prevention)"),
+  `Baseline level (2025)` = c("Country-specific NCD-RisC control among adults with hypertension (Figure S1)",   # REPRO_PENDING: 2025 summary value not yet computed
                               sprintf("Mean intake %s g/day", fmt_num(t1_base[["sodium"]], 1)),
                               sprintf("%s%% of energy intake", fmt_num(100 * t1_base[["tfa"]], 1)),
                               sprintf("%s %% coverage of statins as primary prevention", fmt_num(100 * t1_base[["statins"]], 0))),
   Target = c("50 % controlled by 2040", "−30 % (2.9 g) by 2030", "0 % by 2028", "60 % by 2050"),
-  `Scale-up pattern` = rep("Linear", 4))
+  `Scale-up pattern` = c("Linear", "Linear", "Single step in 2028", "Linear"))
 t1_csv <- copy(t1)[, `:=`(baseline_value = c(NA, t1_base[["sodium"]], 100 * t1_base[["tfa"]], 100 * t1_base[["statins"]]),
                           baseline_unit = c("% controlled (preserved)", "g/day", "% of energy", "% coverage"))]
 t1_status <- matrix("static_content", nrow(t1_csv), ncol(t1_csv), dimnames = list(NULL, names(t1_csv)))
 t1_status[, c("Baseline level (2025)", "baseline_value")] <- c(rep("preserved_pending", 1), rep("reproduced", 3))
 t1_disp <- copy(t1)[, RR := gsub(":; ", ": ", gsub("\r?\n", "; ", RR))]
+# Highlight the cells revised in the 2026-11 wording revision (display only; the CSV and workbook keep plain text).
+mark_txt <- function(x) paste0("[", x, "]{.mark}")
+t1_disp[c(1, 2, 4), RR := mark_txt(RR)]
+t1_disp[4, `Risk population` := mark_txt(`Risk population`)]
+t1_disp[1, `Baseline level (2025)` := mark_txt(`Baseline level (2025)`)]
+t1_disp[3, `Scale-up pattern` := mark_txt(`Scale-up pattern`)]
 add_table("T1_Scenarios", t1_csv, t1_disp, t1_status, numfmt = c(baseline_value = "0.00"))
 ```
 
@@ -1430,7 +1467,10 @@ ts4 <- data.table(
     "IHD, ischemic stroke, hemorrhagic stroke, hypertensive heart disease; sodium reductions apply to the same CVD outcomes.",
     "Includes background mortality improvements, age–sex–cause secular trends, and updated UN-WPP demographic changes.",
     "Uses GBD relative risks by BP category, normalized to distribute baseline incidence across categories; trial effect sizes modify each category’s incidence.",
-    "Increases the share of individuals in controlled BP categories by scaling incremental coverage above baseline; applies category-specific trial effect sizes to incidence and CF.",
+    # REVISION_ID: REV-TS4-HTN-MECHANISM (R3.10): the model does not move individuals between SBP categories; it
+    # scales incremental control coverage within the hypertensive categories of a fixed reference distribution.
+    # LEGACY_TEXT: "Increases the share of individuals in controlled BP categories by scaling incremental coverage above baseline; applies category-specific trial effect sizes to incidence and CF."
+    "Scales incremental control coverage above baseline within the hypertensive SBP categories of a fixed reference distribution; applies category-specific trial effect sizes to incidence and reduces CF in proportion to the additional control.",
     "Lowers disease incidence (via trial-based category-specific incidence reductions) and lowers case fatality.",
     "No explicit lag; changes evolve annually via linear scale-up trajectories.",
     "Accepts sodium or salt; converts automatically; supports target or percent reductions.",
@@ -1453,12 +1493,18 @@ ts4 <- data.table(
   `Key Differences / Notes` = c(
     "Model A uses categorical BP levels; Model B uses continuous SBP values.", "Model B covers more conditions.",
     "Model A accounts for secular trends; Model B does not.", "Model A is categorical; Model B is continuous.",
-    "Model A redistributes categories; Model B lowers SBP directly.", "Model A explicitly considers the impact of preventing CVD.",
+    # LEGACY_TEXT (REV-TS4-HTN-MECHANISM): "Model A redistributes categories; Model B lowers SBP directly."
+    "Model A applies category-specific effects of reaching control; Model B lowers SBP directly.", "Model A explicitly considers the impact of preventing CVD.",
     "Lag handling differs.", "Both converge to salt; Model A allows unit switching.",
     "Model B uses standardized anchors; Model A uses custom coefficients.", "Model A focuses on prevention; Model B on mortality reduction.",
     "Different policy targets, same methods", "Identical math; only targets differ.", "Model A includes statins; Model B does not.",
     "Each model suits different policy needs/asesments.", "Trade-offs in scope and realism."))
-add_table("TS4_ModelCompare", ts4, ts4, "static_content")
+# REVIEW_PENDING (Table S4): in the "This Study (Model A)" column the last four rows appear shifted ("TFA Effect
+# Size" holds the statin text; "Statins Scope", "Pros" and "Cons" repeat rows 1-3); authors to supply the text.
+ts4_disp <- copy(ts4)
+ts4_disp[5, `This Study (Model A)` := mark_txt(`This Study (Model A)`)]
+ts4_disp[5, `Key Differences / Notes` := mark_txt(`Key Differences / Notes`)]
+add_table("TS4_ModelCompare", ts4, ts4_disp, "static_content")
 ```
 
 # 18. Tables S5, S6 and S7
@@ -1649,15 +1695,23 @@ ts9 <- data.table(
   Assumption = c("Models are memoryless; no tunnel states used.",
                  "Models stratified by single-year age groups (20–95+), sex (female/male), and calendar year (2019–2050).",
                  "Cause-specific Markov models with parallel runs; deaths from other causes modeled after cause-specific.",
-                 "Interventions modeled as independent.",
+                 # REVISION_ID: REV-TS9-JOINT-EFFECTS (R3.8): multiplication is the joint-effect specification, not
+                 # evidence of independence, of no double-counting or of conservative estimates.
+                 # LEGACY_TEXT (row iv, Assumption): "Interventions modeled as independent."
+                 "Intervention effect ratios are combined multiplicatively; interactions between interventions are not modeled.",
                  "Combined intervention effects are calculated multiplicatively across risk pathways."),
   `Rationale / Notes` = c(
     "Each individual’s transition depends only on their current state (Markov assumption). Transition probabilities are updated annually by age and risk exposure, implicitly accounting for time-varying hazards.",
     "Age- and sex-specific risk and mortality rates vary significantly across causes. Temporal stratification allows modeling secular trends and intervention scale-up.",
     "For each cause (IHD, ischemic stroke, hemorrhagic stroke, hypertensive heart disease), we simulate transitions including cause-specific mortality and 'other-cause death' as competing absorbing states. Final cause-of-death aggregation is mutually exclusive.",
-    "Assumes conditional independence among risk–disease pathways.",
-    "Consistent with standard epidemiologic formulation of IR/CF ratios under multiplicative risk assumptions. Avoids overestimating combined effect size vs. additive assumptions; conservative in presence of overlapping risk reductions."))
-add_table("TS9_Assumptions", ts9, ts9, "static_content")
+    # LEGACY_TEXT (row iv, Rationale): "Assumes conditional independence among risk–disease pathways."
+    "Sodium reduction and antihypertensive treatment both act through blood pressure; this shared pathway, correlated uptake and other interactions are not explicitly represented.",
+    # LEGACY_TEXT (row v, Rationale): "Consistent with standard epidemiologic formulation of IR/CF ratios under multiplicative risk assumptions. Avoids overestimating combined effect size vs. additive assumptions; conservative in presence of overlapping risk reductions."
+    "Joint-effect specification of the model: the combined effect ratio is the product of the intervention-specific ratios, so the joint effect is smaller than the sum of the single-intervention effects. It does not establish that the interventions act independently."))
+ts9_disp <- copy(ts9)
+ts9_disp[4, `:=`(Assumption = mark_txt(Assumption), `Rationale / Notes` = mark_txt(`Rationale / Notes`))]
+ts9_disp[5, `Rationale / Notes` := mark_txt(`Rationale / Notes`)]
+add_table("TS9_Assumptions", ts9, ts9_disp, "static_content")
 
 # Math-supplement pipe tables, verbatim from manuscript/manuscript-100mlives2.Rmd (captions kept there).
 math_md <- list(
@@ -1729,7 +1783,7 @@ math_md <- list(
 | $\Delta SBP_{\text{treated}}$ | Expected SBP reduction among newly controlled hypertensives |
 | $f_{\text{scale}}(t)$ | Generic scale-up function mapping $t$ to $C_t$ |
 | *Sodium Reduction* | |
-| $S_{\text{current}}, S_{\text{target}}$ | Current and target sodium intake (g/day) |
+| $S_{\text{current}}, S_{\text{target}}$ | [Current sodium intake and target reduction in intake (g/day)]{.mark} |
 | $S_{\text{eff}}$ | Sodium reduction parameter |
 | $S_{\text{reduction}}$ | Time-varying sodium reduction |
 | $\Delta SBP$ | Blood pressure reduction from sodium |
@@ -1768,7 +1822,10 @@ math_md <- list(
 | $\text{DIS.mx}$ | Baseline disease mortality |
 | $\text{ALL.mx}$ | All-cause mortality |
 )---"))
+# Math_Notation: the S_target row was reworded in the 2026-11 revision (REV-45-SUPP-NOTATION in the manuscript;
+# legacy: "Current and target sodium intake (g/day)"); its [ ]{.mark} highlight is stripped from the CSV export.
 parse_pipe <- function(md) {
+  md <- gsub("\\[([^]]*)\\]\\{\\.mark\\}", "\\1", md)
   ln <- trimws(strsplit(trimws(md), "\n", fixed = TRUE)[[1]])
   ln <- ln[!grepl("^\\|[-: |]+\\|$", ln)]
   cells <- lapply(ln, function(l) trimws(strsplit(sub("^\\|", "", sub("\\|$", "", l)), "|", fixed = TRUE)[[1]]))
@@ -1806,7 +1863,10 @@ param_chk <- data.table(
            "Abstract/Table 1: sodium target year", "Table 1: TFA target year", "Abstract/Table 1: statin target", "Abstract/Table 1: statin target year"),
   manuscript = c(as.numeric(math_tab$Math_CF_ReductionFactors[[2]]), as.numeric(math_tab$Math_TFA_RR[[2]]),
                  as.numeric(math_tab$Math_Statin_RR[[2]]), as.numeric(math_tab$Math_Statin_RR[[3]]), 0.60, 0.99, 0.99, 0.9,
-                 0.78, 0.83, 0.73, 0.72, 1, 1, 2025, 2050, 2025, 2027, 0.1, 0.5, 2040, 0.3, 2030, 2028, 0.6, 2050),
+                 # 2026-11 wording revision: Table 1 statin IR (was 0.78) and the math-text parameters (were the code
+                 # defaults 1, 1, 2025, 2050, 2025, 2027, 0.1) now state the run values; w_DM is described as
+                 # country-specific diabetes prevalence (NA here).
+                 0.74, 0.83, 0.73, 0.72, 0.575, 0.664, 2026, 2040, 2026, 2028, NA, 0.5, 2040, 0.3, 2030, 2028, 0.6, 2050),
   model_code = c(cf_mc[1:4], tfa_mc,
                  mc_num("rr_ir_ihd\\s*<-\\s*([0-9.]+)"), mc_num("rr_ir_istroke\\s*<-\\s*([0-9.]+)"),
                  mc_num("rr_cf_ihd\\s*<-\\s*([0-9.]+)"), mc_num("rr_cf_istroke\\s*<-\\s*([0-9.]+)"),
