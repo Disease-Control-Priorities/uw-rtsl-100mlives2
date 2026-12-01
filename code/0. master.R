@@ -1,4 +1,13 @@
-rm(list=ls())
+# Setup-only mode: options(rtsl.setup_only = TRUE) before source(), or the --setup-only flag with
+# Rscript, runs only the setup section below (libraries, paths, settings, shared functions, the
+# stage-7 engine and parameters) and no stage; the caller's workspace is then not cleared. The
+# option is consumed (reset) here, so a later source() of this file runs normally. Used by
+# standalone sensitivity scripts, e.g. from the repository root:
+#   options(rtsl.setup_only = TRUE); source("code/0. master.R")
+#   source(paste0(wd_code, "8.2_sensitivity_lc.R")); run_dsa_lc()
+.rtsl_setup_only <- isTRUE(getOption("rtsl.setup_only"))
+options(rtsl.setup_only = NULL)
+if (!.rtsl_setup_only) rm(list=ls())
 
 # setwd(dirname(rstudioapi::getActiveDocumentContext()$path))
 # setwd("C:/Users/wrgar/OneDrive - UW/02Work/ResolveToSaveLives/100mlives2/uw-rtsl-100mlives2/"))
@@ -56,6 +65,9 @@ setwd(wd_code)
 # identical to that of the run recorded in output/out_model/model_run_manifest.rds (for example when a
 # country's output could not be saved), and record the rerun in that manifest, e.g.
 #   Rscript "code/0. master.R" 6 7 "--stage7-countries=Norway"
+# Option --stage7-workers=<n>: PSOCK workers for stage 7 (default model_run_defaults()$workers = 3,
+# code/7.1_model_params.R), e.g.   Rscript "code/0. master.R" 6 7 "--stage7-workers=2"
+# Option --setup-only: run the setup section only (no stage), e.g. Rscript "code/0. master.R" --setup-only
 
 # Stage 8 options (default: all three analyses, every modelled country):
 #   --dsa=<a>,<b>            run only the named analyses: ihme_foresight, lc, no_trends
@@ -66,10 +78,13 @@ setwd(wd_code)
 #   Rscript "code/0. master.R" 8 "--dsa=lc"            (one analysis)
 #   Rscript "code/0. master.R" 8 "--dsa-pilot=Norway"  (pilot of all three)
 
-run_args  <- commandArgs(trailingOnly = TRUE)
+# (in setup-only mode via the option, the calling script's own command-line arguments are not read)
+run_args  <- if (.rtsl_setup_only) character(0) else commandArgs(trailingOnly = TRUE)
 run_flags <- run_args[startsWith(run_args, "--")]
-bad_flags <- setdiff(sub("=.*$", "", run_flags), c("--stage2-trends-only", "--stage7-countries", "--dsa", "--dsa-pilot", "--dsa-workers"))
+bad_flags <- setdiff(sub("=.*$", "", run_flags), c("--stage2-trends-only", "--stage7-countries", "--stage7-workers", "--dsa",
+                                                   "--dsa-pilot", "--dsa-workers", "--setup-only"))
 if (length(bad_flags)) stop("Unknown option(s): ", paste(bad_flags, collapse = ", "))
+setup_only <- .rtsl_setup_only || "--setup-only" %in% run_flags
 stage2_trends_only <- "--stage2-trends-only" %in% run_flags
 flag_list <- function(name) {   # values of --<name>=a,b as a character vector, or NULL when absent
   f <- grep(paste0("^--", name, "="), run_flags, value = TRUE)
@@ -79,11 +94,20 @@ stage7_countries <- flag_list("stage7-countries")
 dsa_analyses     <- flag_list("dsa")
 dsa_pilot        <- flag_list("dsa-pilot")
 dsa_workers      <- suppressWarnings(as.integer(flag_list("dsa-workers")))
+stage7_workers_flag <- suppressWarnings(as.integer(flag_list("stage7-workers")))
 run_stages <- local({
   a <- run_args[!startsWith(run_args, "--")]
-  if (length(a)) as.integer(a) else 1:9
+  if (setup_only) {
+    if (length(a) || length(run_flags[run_flags != "--setup-only"])) stop("Setup-only mode takes no stage numbers or other options.")
+    integer(0)
+  } else if (length(a)) as.integer(a) else 1:9
 })
 if (anyNA(run_stages) || !all(run_stages %in% 1:9)) stop("run_stages must be stage numbers 1-9.")
+if (length(stage7_workers_flag)) {
+  if (!(7 %in% run_stages) || length(stage7_workers_flag) != 1L || is.na(stage7_workers_flag) || stage7_workers_flag < 1L)
+    stop("--stage7-workers needs stage 7 in the run and one positive integer.")
+  stage7_workers <- stage7_workers_flag
+}
 if (stage2_trends_only && !(2 %in% run_stages)) stop("--stage2-trends-only needs stage 2 in the run.")
 if (!is.null(stage7_countries) && (!all(c(6, 7) %in% run_stages) || !length(stage7_countries) || any(!nzchar(stage7_countries))))
   stop("--stage7-countries needs stages 6 and 7 in the run and at least one country name.")
@@ -101,6 +125,11 @@ rm(f, v)
 #...........................................................
 
 source(paste0(wd_code, "functions_review_6_100.R"))
+
+# Stage-7 engine and parameters (functions only; no data read, nothing run). The single
+# authoritative intervention settings are model_params_reference() in code/7.1_model_params.R.
+source(paste0(wd_code, "7.0_model_engine.R"))
+source(paste0(wd_code, "7.1_model_params.R"))
 
 run_aod_par <- FALSE # set to TRUE to run model with dementia
 
@@ -136,9 +165,10 @@ run_CF_trend_ihme <- FALSE
 # sensitivity analysis declares its own five values in code/8.<n>_sensitivity_*.R and passes
 # them, with a synchronised copy of trend_config, to a separate R process.
 
-# First year stage 7 reads from b_rates: project.all() uses b_rates[location == Country & year>= 2017]
-# and seeds its cohort there. Stage 6 checks this against the stage-7 code and passes only these years
-# on, which keeps the eight parallel workers' copies of b_rates small.
+# First year stage 7 reads from b_rates (= params$model$first_year of code/7.1_model_params.R, checked
+# by the runner); the cohort is seeded there. Stage 6 checks this against the expression
+# "b_rates[location == Country & year>= 2017]" in the stage-7 runner and passes only these years
+# on (the stage-7 engine then sends each worker only one country's rows at a time).
 stage7_first_year <- 2017L
 
 # Remove unnecessary dx
@@ -359,18 +389,31 @@ if (7 %in% run_stages) {
   if (!exists("baseline_settings")) stop("Stage 7 needs stage 6 in the same R session (b_rates, baseline_settings).")
   manifest_file <- paste0(wd_outp, "out_model/model_run_manifest.rds")
   runner_file <- paste0(wd_code, "7. model_100_multiplicative_func_new3_gbd23_noaroc.R")
+  # Model code of a run (thin runner, engine, parameter source) and the inputs the engine reads.
+  stage7_code_md5 <- function() {
+    f <- paste0(wd_code, c("7. model_100_multiplicative_func_new3_gbd23_noaroc.R", "7.0_model_engine.R", "7.1_model_params.R"))
+    setNames(unname(tools::md5sum(f)), c("runner", "engine", "params"))
+  }
+  stage7_input_md5 <- function() {
+    p <- model_input_paths(wd, wd_code, wd_data, wd_raw)
+    p <- unlist(p[setdiff(names(p), c("engine", "params"))])
+    setNames(unname(tools::md5sum(p)), names(p))
+  }
   # What must match for a partial rerun to belong to the run in the manifest.
-  baseline_signature <- function(b, runner_md5) {
+  baseline_signature <- function(b, code_md5, params_fp, input_md5) {
     list(b[c("trend_method", "cf_share", "run_bgmx_trend", "run_CF_trend", "run_CF_trend_80", "run_CF_trend_ihme",
              "calibration_run_id", "trend_run_id", "stage7_first_year", "n_locations")],
-         b$trend_files[, .(file, md5)], runner_md5)
+         b$trend_files[, .(file, md5)], code_md5, params_fp, input_md5)
   }
   if (!is.null(stage7_countries)) {
     if (!file.exists(manifest_file)) stop("--stage7-countries: no ", manifest_file, " to add the rerun to.")
     prev_manifest <- readRDS(manifest_file)
-    if (!identical(baseline_signature(prev_manifest$baseline, prev_manifest$runner_md5),
-                   baseline_signature(baseline_settings, unname(tools::md5sum(runner_file)))))
-      stop("--stage7-countries: the baseline settings, trend files or runner differ from the run in the manifest; rerun all countries.")
+    if (is.null(prev_manifest$engine_md5)) stop("--stage7-countries: the manifest predates the stage-7 engine; rerun all countries.")
+    prev_code <- c(runner = prev_manifest$runner_md5, engine = prev_manifest$engine_md5, params = prev_manifest$params_md5)
+    if (!identical(baseline_signature(prev_manifest$baseline, prev_code, prev_manifest$params_fingerprint, prev_manifest$model_input_md5),
+                   baseline_signature(baseline_settings, stage7_code_md5(), model_fingerprint(model_params_reference()),
+                                      stage7_input_md5())))
+      stop("--stage7-countries: the baseline settings, trend files, model code, parameters or inputs differ from the run in the manifest; rerun all countries.")
     unknown <- setdiff(stage7_countries, unique(data.in$location))
     if (length(unknown)) stop("--stage7-countries: not in the stage-6 country list: ", paste(unknown, collapse = ", "))
     # The runner models every location in data.in (minus its own exclusions); keep only the named ones.
@@ -379,12 +422,17 @@ if (7 %in% run_stages) {
   stage7_started <- Sys.time()
   source(runner_file)
 
-  # Provenance: the baseline this run used and the output files it wrote. A country whose
-  # run fails keeps its earlier file, which is listed here as not written by this run.
+  # Provenance: the baseline, model code, parameters and inputs of this run and the output files it
+  # wrote. A country whose run fails keeps its earlier file, which is listed as not written by this run;
+  # status is "complete" only if the engine ran and saved every expected country and scenario.
   local({
+    s7 <- stage7_run
     mo_files <- sort(list.files(paste0(wd_outp, "out_model"), pattern = "^model_output_part_.+\\.rds$", full.names = TRUE))
     written <- file.mtime(mo_files) >= stage7_started
-    runner <- runner_file
+    code <- stage7_code_md5()
+    in_md5 <- s7$inputs[!input %in% c("engine", "params")]
+    code_same <- identical(unname(code[c("engine", "params")]), s7$inputs[match(c("engine", "params"), input), md5])
+    if (!code_same) warning("Stage 7: the engine or parameter file changed during the run.", call. = FALSE)
     if (!is.null(stage7_countries)) {
       # Partial rerun: update the rerun countries' rows of the existing manifest and log the rerun.
       rerun_files <- paste0("model_output_part_", stage7_countries, ".rds")
@@ -396,33 +444,47 @@ if (7 %in% run_stages) {
                          md5 = unname(tools::md5sum(mo_files[idx])))]
       if (!"written_by" %in% names(m$files)) m$files[, written_by := "main run"]
       m$files[rows, written_by := ifelse(written[idx], paste("rerun", format(stage7_started, "%Y-%m-%d %H:%M:%S")), written_by)]
+      m$country_status <- rbind(m$country_status[!country %in% s7$countries$country], s7$countries)[order(country)]
+      m$status <- if (code_same && all(m$country_status$status == "ok") && all(m$files$written_this_run)) "complete" else "incomplete"
       m$reruns <- rbind(m$reruns, data.table(started = format(stage7_started, "%Y-%m-%d %H:%M:%S %Z"),
                                              completed = format(Sys.time(), "%Y-%m-%d %H:%M:%S %Z"),
                                              countries = paste(stage7_countries, collapse = "; "), written = sum(written[idx]),
                                              baseline_id = baseline_settings$baseline_id,
-                                             master_md5 = unname(tools::md5sum(paste0(wd_code, "0. master.R")))))
+                                             master_md5 = unname(tools::md5sum(paste0(wd_code, "0. master.R")))), fill = TRUE)
       saveRDS(m, manifest_file)
-      cat(sprintf("Model run manifest %s: rerun of %s added; %d of %d files now written by the run or its reruns\n",
-                  m$run_id, paste(stage7_countries, collapse = ", "), sum(m$files$written_this_run), nrow(m$files)))
+      cat(sprintf("Model run manifest %s: rerun of %s added; %d of %d files now written by the run or its reruns; status %s\n",
+                  m$run_id, paste(stage7_countries, collapse = ", "), sum(m$files$written_this_run), nrow(m$files), m$status))
       if (any(!written[idx])) warning("Rerun outputs not written: ", paste(rerun_files[!written[idx]], collapse = ", "), call. = FALSE)
       return(invisible())
     }
+    expected <- paste0("model_output_part_", s7$expected_countries, ".rds")
+    complete <- code_same && identical(s7$status, "complete") && all(expected %in% basename(mo_files)[written])
     manifest <- list(
       started = format(stage7_started, "%Y-%m-%d %H:%M:%S %Z"), completed = format(Sys.time(), "%Y-%m-%d %H:%M:%S %Z"),
+      status = if (complete) "complete" else "incomplete",
       baseline = baseline_settings,
-      runner_md5 = unname(tools::md5sum(runner)), master_md5 = unname(tools::md5sum(paste0(wd_code, "0. master.R"))),
+      runner_md5 = code[["runner"]], engine_md5 = code[["engine"]], params_md5 = code[["params"]],
+      master_md5 = unname(tools::md5sum(paste0(wd_code, "0. master.R"))),
+      params_config = s7$params_config, params = s7$params, params_fingerprint = s7$params_fingerprint,
+      scenarios = s7$scenarios, scenarios_fingerprint = s7$scenarios_fingerprint,
+      expected_countries = s7$expected_countries,
+      model_input_md5 = setNames(in_md5$md5, in_md5$input), model_inputs = s7$inputs,
+      ettehad_check = s7$ettehad, workers = s7$workers, stage7_minutes = s7$minutes,
+      country_status = s7$countries,
       files = data.table(file = basename(mo_files), written_this_run = written,
                          mtime = format(file.mtime(mo_files), "%Y-%m-%d %H:%M:%S"),
                          md5 = unname(tools::md5sum(mo_files))))
     sig <- tempfile(fileext = ".rds")
-    saveRDS(list(manifest$runner_md5, baseline_settings$baseline_id, manifest$files$md5), sig)
+    saveRDS(list(unname(code), manifest$params_fingerprint, baseline_settings$baseline_id, manifest$files$md5), sig)
     manifest$run_id <- paste0(format(stage7_started, "%Y%m%d-%H%M%S"), "-", substr(unname(tools::md5sum(sig)), 1, 8))
     unlink(sig)
-    saveRDS(manifest, paste0(wd_outp, "out_model/model_run_manifest.rds"))
-    cat(sprintf("Model run manifest: %d output files written by this run, %d not rewritten (baseline %s, trends: %s)\n",
-                sum(written), sum(!written), baseline_settings$baseline_id, baseline_settings$trend_method))
+    saveRDS(manifest, manifest_file)
+    cat(sprintf("Model run manifest %s: status %s; %d output files written by this run, %d not rewritten (parameters %s, baseline %s, trends: %s)\n",
+                manifest$run_id, manifest$status, sum(written), sum(!written), manifest$params_config,
+                baseline_settings$baseline_id, baseline_settings$trend_method))
     if (any(!written)) warning("Model outputs not rewritten by this run: ",
                                paste(head(basename(mo_files[!written]), 10), collapse = ", "), call. = FALSE)
+    if (!complete) warning("Stage 7 run incomplete; see country_status in ", manifest_file, call. = FALSE)
   })
 }
 
@@ -432,7 +494,8 @@ if (7 %in% run_stages) {
 # Deterministic mortality-trend sensitivity analyses for Table S8 (default: all three of
 # code/8.1_sensitivity_ihme_foresight.R, 8.2_sensitivity_lc.R and 8.3_sensitivity_no_trends.R).
 # Each reuses the stage-5 calibration, rebuilds its own stage-6 baseline from it and runs the
-# unchanged stage-7 runner in a fresh R process, writing only under output/uncertainty/dsa/;
+# stage-7 runner (common engine, reference parameters, as the production run) in a fresh R
+# process, writing only under output/uncertainty/dsa/;
 # the main-run switches, configuration and outputs above are not changed. Options: --dsa, --dsa-pilot,
 # --dsa-workers.
 

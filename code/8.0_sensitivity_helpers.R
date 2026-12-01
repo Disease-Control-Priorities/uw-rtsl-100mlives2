@@ -20,13 +20,15 @@
 #      (read only) and builds a fresh prospective baseline with these switches (trends
 #      applied once, to the calibrated terminal-year rates; existing probability guards and
 #      checks), and checks that the baseline used exactly these switches and trend files;
-#   3. sources the unchanged stage-7 runner. It writes only
+#   3. sources the stage-7 runner, i.e. the common engine (code/7.0_model_engine.R) with the
+#      reference parameters (code/7.1_model_params.R), as production does. It writes only
 #      <analysis>/out_model/model_output_part_<Country>.rds and log_<Country>.txt (the runner
-#      appends out_model/ to wd_outp). A session-only makeCluster() wrapper attached ahead of
-#      package:parallel caps the PSOCK workers (the runner hard-codes 8) and sets one
-#      data.table thread per worker; the runner file is not changed;
-#   4. validates every expected country file written by this run and saves
-#      <analysis>/dsa_manifest.rds, whose status is "complete" only if every check passes.
+#      appends out_model/ to wd_outp). The child sets stage7_workers (PSOCK workers, one
+#      data.table thread each) and stage7_worker_log for the runner; no code is changed;
+#   4. validates every expected country file written by this run and the engine's run record and
+#      saves <analysis>/dsa_manifest.rds, whose status is "complete" only if every check passes.
+# The runner, engine and parameter files must be those of the production run (md5s in
+# output/out_model/model_run_manifest.rds), and that run must be complete.
 #
 # Layout (all under output/uncertainty/dsa/, ignored by Git):
 #   out_model_<name>/dsa_spec.rds        resolved settings handed to the child
@@ -44,9 +46,12 @@
 # failed country can never leave a stale file that passes as part of the new run.
 #===============================================================================
 
-dsa_default_workers  <- 3L         # PSOCK workers per analysis (see the stage-7 stability notes)
+# PSOCK workers per analysis: the stage-7 run default (code/7.1_model_params.R; the child gets its
+# count from the spec, so it does not need this value).
+dsa_default_workers  <- if (exists("model_run_defaults", mode = "function")) model_run_defaults()$workers else NA_integer_
 dsa_reporting_window <- 2026:2050  # the manuscript's cumulative window, checked by the artifact builder
 dsa_runner_name      <- "7. model_100_multiplicative_func_new3_gbd23_noaroc.R"
+dsa_model_files      <- c(runner = dsa_runner_name, engine = "7.0_model_engine.R", params = "7.1_model_params.R")
 dsa_global_names     <- c("wd", "wd_code", "wd_raw", "wd_data", "wd_temp", "run_aod_par", "dx_include",
                           "cause_map", "cause_cols", "cal_config", "stage7_first_year")
 dsa_packages_needed  <- c("data.table", "dplyr", "tidyr", "readxl", "parallel", "doParallel", "foreach")
@@ -135,7 +140,7 @@ dsa_foresight_sources <- function() {
 
 dsa_code_files <- function(spec) {
   paste0(wd_code, c("0. master.R", "8. run_sensitivity.R", "8.0_sensitivity_helpers.R", spec$file,
-                    "6. build_baseline.R", dsa_runner_name, "functions_review_6_100.R"))
+                    "6. build_baseline.R", unname(dsa_model_files), "functions_review_6_100.R"))
 }
 
 # Production files that no analysis may change.
@@ -169,7 +174,7 @@ dsa_fingerprint <- function(x, keys = names(x)) {
 #...........................................................
 
 dsa_require_master <- function() {
-  fns <- c("check_trend_settings", "trend_cf_share")
+  fns <- c("check_trend_settings", "trend_cf_share", "model_params_reference", "model_fingerprint")
   miss <- c(setdiff(c(dsa_global_names, "wd_outp", "trend_config"), ls(globalenv())),
             fns[!vapply(fns, exists, logical(1), mode = "function", envir = globalenv())])
   if (length(miss)) stop("Stage 8 needs the setup of code/0. master.R (missing: ", paste(miss, collapse = ", "), ").", call. = FALSE)
@@ -191,11 +196,16 @@ dsa_prerequisites <- function(spec, countries) {
   mrm_file <- paste0(wd_outp, "out_model/model_run_manifest.rds")
   if (!file.exists(mrm_file)) stopx("no production model run manifest at ", mrm_file)
   mrm <- readRDS(mrm_file)
+  if (!identical(mrm$status, "complete")) stopx("the production model run manifest is not complete (status ", mrm$status %||% "missing", ")")
   if (!all(mrm$files$written_this_run)) stopx("the production model run manifest lists files not written by its run")
   if (!identical(mrm$baseline$calibration_run_id, cal$run_id))
     stopx("the production run used calibration ", mrm$baseline$calibration_run_id, ", the saved calibration is ", cal$run_id)
-  runner_md5 <- dsa_md5(paste0(wd_code, dsa_runner_name))
-  same_runner <- identical(mrm$runner_md5, runner_md5)
+  # Same model code (thin runner, engine, parameter source) and resolved reference parameters as production.
+  model_md5 <- setNames(dsa_md5(paste0(wd_code, dsa_model_files)), names(dsa_model_files))
+  prod_md5 <- c(runner = mrm$runner_md5 %||% NA_character_, engine = mrm$engine_md5 %||% NA_character_,
+                params = mrm$params_md5 %||% NA_character_)
+  same_runner <- identical(unname(model_md5), unname(prod_md5)) &&
+    identical(model_fingerprint(model_params_reference()), mrm$params_fingerprint)
   prod_countries <- sub("^model_output_part_(.+)\\.rds$", "\\1", mrm$files$file)
   trend_files <- dsa_trend_files(spec$switches)
   inputs <- dsa_input_files()
@@ -205,10 +215,10 @@ dsa_prerequisites <- function(spec, countries) {
   prod_started <- as.POSIXct(substr(mrm$started, 1, 19), format = "%Y-%m-%d %H:%M:%S")
   # Inputs and model code must be those of the production run (the Table S8 base case); the
   # master and the stage-8 files are not part of the model and may be newer.
-  dep <- c(trend_files, inputs, paste0(wd_code, c("6. build_baseline.R", dsa_runner_name, "functions_review_6_100.R")))
+  dep <- c(trend_files, inputs, paste0(wd_code, c("6. build_baseline.R", unname(dsa_model_files), "functions_review_6_100.R")))
   newer <- dep[file.mtime(dep) >= prod_started]
   if (!pilot) {
-    if (!same_runner) stopx("the stage-7 runner differs from the production run's (md5 ", mrm$runner_md5, "); rerun stage 7 first")
+    if (!same_runner) stopx("the stage-7 runner, engine, parameter file or reference parameters differ from the production run's; rerun stage 7 first")
     if (length(newer)) stopx("inputs or model code changed after the production run started (", mrm$started, "):\n  ",
                              paste(newer, collapse = "\n  "))
     expected <- sort(prod_countries)
@@ -221,6 +231,8 @@ dsa_prerequisites <- function(spec, countries) {
   list(calibration_run_id = cal$run_id, calibration_completed = cal$completed, trend_files = trend_files, inputs = inputs,
        expected = expected,
        production = list(manifest = mrm_file, run_id = mrm$run_id, started = mrm$started, runner_md5 = mrm$runner_md5,
+                         engine_md5 = mrm$engine_md5, params_md5 = mrm$params_md5, params_fingerprint = mrm$params_fingerprint,
+                         params_config = mrm$params_config,
                          baseline_id = mrm$baseline$baseline_id, calibration_run_id = mrm$baseline$calibration_run_id,
                          countries = sort(prod_countries), same_runner = same_runner, inputs_newer = newer))
 }
@@ -323,23 +335,6 @@ dsa_check <- function(name, pilot = FALSE) {
 # Child side: one analysis in a fresh R process ----
 #...........................................................
 
-# makeCluster() wrapper, attached ahead of package:parallel for this process only: caps the
-# runner's hard-coded worker count, logs worker output and sets one data.table thread per worker.
-dsa_install_cluster_cap <- function(workers, outfile) {
-  e <- new.env()
-  e$makeCluster <- local({
-    n_max <- workers; log <- outfile
-    function(spec, ...) {
-      n <- min(as.integer(spec), n_max)
-      cat(sprintf("Stage 8: makeCluster(%s) -> %d PSOCK workers, 1 data.table thread each\n", spec, n))
-      cl <- parallel::makeCluster(n, outfile = log)
-      parallel::clusterEvalQ(cl, data.table::setDTthreads(1L))
-      cl
-    }
-  })
-  attach(e, name = "dsa_cluster_cap", warn.conflicts = FALSE)
-}
-
 # Validate the country files of this run.
 dsa_validate_outputs <- function(out_model, expected, started, scen_names) {
   files <- list.files(out_model, pattern = "^model_output_part_.+\\.rds$", full.names = TRUE)
@@ -404,7 +399,8 @@ dsa_child_run <- function(spec) {
   assign("wd_outp", spec$paths$dir, envir = ge)
   setwd(spec$globals$wd_code)                                     # as the master does before its stages
   source(paste0(spec$globals$wd_code, "functions_review_6_100.R"))  # as the master does
-  dsa_install_cluster_cap(spec$workers, spec$paths$workers_log)
+  assign("stage7_workers", spec$workers, envir = ge)                 # read by the stage-7 runner
+  assign("stage7_worker_log", spec$paths$workers_log, envir = ge)
   cat(sprintf("Stage 8 child: %s%s, started %s\n", spec$name, if (spec$pilot) " [pilot]" else "", format(started)))
   cat(sprintf("  %s = %s\n", c(names(spec$switches), "trend_config$method", "trend_config$cf_share", "wd_outp"),
               c(unlist(spec$switches), spec$trend_config$method, spec$trend_config$cf_share, get("wd_outp", ge))), sep = "")
@@ -442,17 +438,24 @@ dsa_child_run <- function(spec) {
   if (spec$pilot) assign("data.in", di[location %in% spec$countries], envir = ge)   # as --stage7-countries does
   rm(di)
 
-  # Stage 7: the unchanged runner, writing under wd_outp/out_model/.
+  # Stage 7: the runner (common engine, reference parameters), writing under wd_outp/out_model/.
   runner <- paste0(spec$globals$wd_code, dsa_runner_name)
   runner_md5 <- dsa_md5(runner)
+  model_md5 <- setNames(dsa_md5(paste0(spec$globals$wd_code, dsa_model_files)), names(dsa_model_files))
   stage7_started <- Sys.time()
   source(runner)
   stage7_completed <- Sys.time()
   scen_names <- names(get("scenarios", envir = ge))
-  if (exists("results_list", envir = ge)) rm("results_list", envir = ge)
+  s7 <- get("stage7_run", envir = ge)
   invisible(gc(FALSE))
 
   val <- dsa_validate_outputs(spec$paths$out_model, spec$expected_countries, stage7_started, scen_names)
+  val$checks <- rbind(val$checks, data.table(
+    check = c("stage-7 engine run complete (every country ran every scenario and saved)",
+              "stage-7 run used the production parameters"),
+    passed = c(identical(s7$status, "complete"),
+               identical(s7$params_fingerprint, spec$production$params_fingerprint)),
+    detail = c(paste(s7$countries[status != "ok", country], collapse = ", "), s7$params_config)))
   # Provenance: the code, inputs and trend files hashed at launch are unchanged after the run.
   same <- vapply(c("code", "inputs", "trends"), function(k) {
     t0 <- spec$md5_at_launch[[k]]; identical(dsa_md5(t0$path), t0$md5)
@@ -469,7 +472,10 @@ dsa_child_run <- function(spec) {
     stage7_started = format(stage7_started, "%Y-%m-%d %H:%M:%S %Z"), completed = format(Sys.time(), "%Y-%m-%d %H:%M:%S %Z"),
     switches = spec$switches, trend_config = spec$trend_config[c("method", "cf_share")],
     calibration_run_id = bs$calibration_run_id, baseline = bs, invariant = invariant,
-    runner_md5 = runner_md5, master_md5 = spec$md5_at_launch$code[basename(path) == "0. master.R", md5],
+    runner_md5 = runner_md5, engine_md5 = model_md5[["engine"]], params_md5 = model_md5[["params"]],
+    params_config = s7$params_config, params = s7$params, params_fingerprint = s7$params_fingerprint,
+    stage7 = s7[c("status", "minutes", "workers", "countries", "scenarios_fingerprint", "ettehad", "cluster_error")],
+    master_md5 = spec$md5_at_launch$code[basename(path) == "0. master.R", md5],
     code_files = spec$md5_at_launch$code, input_files = spec$md5_at_launch$inputs,
     trend_files = spec$md5_at_launch$trends, foresight = spec$foresight,
     production = spec$production, expected_countries = spec$expected_countries, countries = spec$countries,

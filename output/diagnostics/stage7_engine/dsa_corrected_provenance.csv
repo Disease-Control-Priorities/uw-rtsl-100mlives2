@@ -1,0 +1,4 @@
+analysis,status,run_id,countries,checks_passed,stage7_status,production_run,same_runner,same_engine,same_params,adherence_secondary,stage7_minutes,warnings,nonfinite
+ihme_foresight,complete,20261130-195701-87ff81ab,190,TRUE,complete,20261130-191631-afd90a2e,TRUE,TRUE,TRUE,0.644,29.1,0,0
+lc,complete,20261130-202907-6c9cb4d6,190,TRUE,complete,20261130-191631-afd90a2e,TRUE,TRUE,TRUE,0.644,32.2,0,0
+no_trends,complete,20261130-210424-524d0e41,190,TRUE,complete,20261130-191631-afd90a2e,TRUE,TRUE,TRUE,0.644,31,0,0

@@ -1,0 +1,191 @@
+country,nonstatin_bit_identical_to_equivalence,bau_identical_to_legacy,bau_max_abs_dead
+Afghanistan,TRUE,TRUE,0
+Albania,TRUE,TRUE,0
+Algeria,TRUE,TRUE,0
+American Samoa,TRUE,TRUE,0
+Andorra,TRUE,TRUE,0
+Angola,TRUE,TRUE,0
+Antigua and Barbuda,TRUE,TRUE,0
+Argentina,TRUE,TRUE,0
+Armenia,TRUE,TRUE,0
+Australia,TRUE,TRUE,0
+Austria,TRUE,TRUE,0
+Azerbaijan,TRUE,TRUE,0
+Bahrain,TRUE,TRUE,0
+Bangladesh,TRUE,TRUE,0
+Barbados,TRUE,TRUE,0
+Belarus,TRUE,TRUE,0
+Belgium,TRUE,TRUE,0
+Belize,TRUE,TRUE,0
+Benin,TRUE,TRUE,0
+Bhutan,TRUE,TRUE,0
+Bolivia,TRUE,TRUE,0
+Bosnia and Herzegovina,TRUE,TRUE,0
+Botswana,TRUE,TRUE,0
+Brazil,TRUE,TRUE,0
+Brunei Darussalam,TRUE,TRUE,0
+Bulgaria,TRUE,TRUE,0
+Burkina Faso,TRUE,TRUE,0
+Burundi,TRUE,TRUE,0
+Cambodia,TRUE,TRUE,0
+Cameroon,TRUE,TRUE,0
+Canada,TRUE,TRUE,0
+Cabo Verde,TRUE,TRUE,0
+Central African Republic,TRUE,TRUE,0
+Chad,TRUE,TRUE,0
+Chile,TRUE,TRUE,0
+China,TRUE,TRUE,0
+Colombia,TRUE,TRUE,0
+Comoros,TRUE,TRUE,0
+Congo,TRUE,TRUE,0
+Costa Rica,TRUE,TRUE,0
+Ivory Coast,TRUE,TRUE,0
+Croatia,TRUE,TRUE,0
+Cuba,TRUE,TRUE,0
+Cyprus,TRUE,TRUE,0
+Czechia,TRUE,TRUE,0
+Democratic Republic of the Congo,TRUE,TRUE,0
+Denmark,TRUE,TRUE,0
+Djibouti,TRUE,TRUE,0
+Dominica,TRUE,TRUE,0
+Dominican Republic,TRUE,TRUE,0
+Ecuador,TRUE,TRUE,0
+Egypt,TRUE,TRUE,0
+El Salvador,TRUE,TRUE,0
+Equatorial Guinea,TRUE,TRUE,0
+Eritrea,TRUE,TRUE,0
+Estonia,TRUE,TRUE,0
+Ethiopia,TRUE,TRUE,0
+Micronesia (Federated States of),TRUE,TRUE,0
+Fiji,TRUE,TRUE,0
+Finland,TRUE,TRUE,0
+France,TRUE,TRUE,0
+Gabon,TRUE,TRUE,0
+Georgia,TRUE,TRUE,0
+Germany,TRUE,TRUE,0
+Ghana,TRUE,TRUE,0
+Greece,TRUE,TRUE,0
+Grenada,TRUE,TRUE,0
+Guatemala,TRUE,TRUE,0
+Guinea,TRUE,TRUE,0
+Guinea-Bissau,TRUE,TRUE,0
+Guyana,TRUE,TRUE,0
+Haiti,TRUE,TRUE,0
+Honduras,TRUE,TRUE,0
+Hungary,TRUE,TRUE,0
+Iceland,TRUE,TRUE,0
+India,TRUE,TRUE,0
+Indonesia,TRUE,TRUE,0
+Iran (Islamic Republic of),TRUE,TRUE,0
+Iraq,TRUE,TRUE,0
+Ireland,TRUE,TRUE,0
+Israel,TRUE,TRUE,0
+Italy,TRUE,TRUE,0
+Jamaica,TRUE,TRUE,0
+Japan,TRUE,TRUE,0
+Jordan,TRUE,TRUE,0
+Kazakhstan,TRUE,TRUE,0
+Kenya,TRUE,TRUE,0
+Kiribati,TRUE,TRUE,0
+Kuwait,TRUE,TRUE,0
+Kyrgyzstan,TRUE,TRUE,0
+Lao People's Democratic Republic,TRUE,TRUE,0
+Latvia,TRUE,TRUE,0
+Lebanon,TRUE,TRUE,0
+Lesotho,TRUE,TRUE,0
+Liberia,TRUE,TRUE,0
+Libya,TRUE,TRUE,0
+Lithuania,TRUE,TRUE,0
+Luxembourg,TRUE,TRUE,0
+North Macedonia,TRUE,TRUE,0
+Madagascar,TRUE,TRUE,0
+Malawi,TRUE,TRUE,0
+Malaysia,TRUE,TRUE,0
+Maldives,TRUE,TRUE,0
+Mali,TRUE,TRUE,0
+Malta,TRUE,TRUE,0
+Marshall Islands,TRUE,TRUE,0
+Mauritania,TRUE,TRUE,0
+Mauritius,TRUE,TRUE,0
+Mexico,TRUE,TRUE,0
+Republic of Moldova,TRUE,TRUE,0
+Mongolia,TRUE,TRUE,0
+Montenegro,TRUE,TRUE,0
+Morocco,TRUE,TRUE,0
+Mozambique,TRUE,TRUE,0
+Myanmar,TRUE,TRUE,0
+Namibia,TRUE,TRUE,0
+Nepal,TRUE,TRUE,0
+Netherlands,TRUE,TRUE,0
+New Zealand,TRUE,TRUE,0
+Nicaragua,TRUE,TRUE,0
+Niger,TRUE,TRUE,0
+Nigeria,TRUE,TRUE,0
+Democratic People's Republic of Korea,TRUE,TRUE,0
+Norway,TRUE,TRUE,0
+Oman,TRUE,TRUE,0
+Pakistan,TRUE,TRUE,0
+Palestine,TRUE,TRUE,0
+Panama,TRUE,TRUE,0
+Papua New Guinea,TRUE,TRUE,0
+Paraguay,TRUE,TRUE,0
+Peru,TRUE,TRUE,0
+Philippines,TRUE,TRUE,0
+Poland,TRUE,TRUE,0
+Portugal,TRUE,TRUE,0
+Puerto Rico,TRUE,TRUE,0
+Qatar,TRUE,TRUE,0
+Romania,TRUE,TRUE,0
+Russian Federation,TRUE,TRUE,0
+Rwanda,TRUE,TRUE,0
+Saint Lucia,TRUE,TRUE,0
+Saint Vincent and the Grenadines,TRUE,TRUE,0
+Samoa,TRUE,TRUE,0
+Sao Tome and Principe,TRUE,TRUE,0
+Saudi Arabia,TRUE,TRUE,0
+Senegal,TRUE,TRUE,0
+Serbia,TRUE,TRUE,0
+Seychelles,TRUE,TRUE,0
+Sierra Leone,TRUE,TRUE,0
+Singapore,TRUE,TRUE,0
+Slovakia,TRUE,TRUE,0
+Slovenia,TRUE,TRUE,0
+Solomon Islands,TRUE,TRUE,0
+Somalia,TRUE,TRUE,0
+South Africa,TRUE,TRUE,0
+Republic of Korea,TRUE,TRUE,0
+Spain,TRUE,TRUE,0
+Sri Lanka,TRUE,TRUE,0
+Sudan,TRUE,TRUE,0
+Suriname,TRUE,TRUE,0
+Eswatini,TRUE,TRUE,0
+Sweden,TRUE,TRUE,0
+Switzerland,TRUE,TRUE,0
+Syrian Arab Republic,TRUE,TRUE,0
+Taiwan (Province of China),TRUE,TRUE,0
+Tajikistan,TRUE,TRUE,0
+Tanzania,TRUE,TRUE,0
+Thailand,TRUE,TRUE,0
+Bahamas,TRUE,TRUE,0
+Gambia,TRUE,TRUE,0
+Timor-Leste,TRUE,TRUE,0
+Togo,TRUE,TRUE,0
+Tonga,TRUE,TRUE,0
+Trinidad and Tobago,TRUE,TRUE,0
+Tunisia,TRUE,TRUE,0
+Turkey,TRUE,TRUE,0
+Turkmenistan,TRUE,TRUE,0
+Uganda,TRUE,TRUE,0
+Ukraine,TRUE,TRUE,0
+United Arab Emirates,TRUE,TRUE,0
+United Kingdom,TRUE,TRUE,0
+United States,TRUE,TRUE,0
+Uruguay,TRUE,TRUE,0
+Uzbekistan,TRUE,TRUE,0
+Vanuatu,TRUE,TRUE,0
+Venezuela (Bolivarian Republic of),TRUE,TRUE,0
+Viet Nam,TRUE,TRUE,0
+Yemen,TRUE,TRUE,0
+Zambia,TRUE,TRUE,0
+Zimbabwe,TRUE,TRUE,0
+South Sudan,TRUE,TRUE,0

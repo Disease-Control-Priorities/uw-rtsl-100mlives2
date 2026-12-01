@@ -1,7 +1,7 @@
 
 ==============================
 Running location: Maldives 
-Time: 2026-11-23 19:37:11.26264 
+Time: 2026-11-30 19:34:04.815662 
 ==============================
 
 ##########################################
@@ -17,11 +17,10 @@ Interventions:
 === Setting Initial Population States ===
 
 === Running State Transition Model ===
-Projecting from 2017 to 2058...
+Projecting from 2017 to 2050 ...
   Year 2027 
   Year 2037 
   Year 2047 
-  Year 2057 
 
 === Projection Complete ===
 Final intervention label: baseline 
@@ -49,11 +48,10 @@ Interventions: antihypertensive
 === Setting Initial Population States ===
 
 === Running State Transition Model ===
-Projecting from 2017 to 2058...
+Projecting from 2017 to 2050 ...
   Year 2027 
   Year 2037 
   Year 2047 
-  Year 2057 
 
 === Projection Complete ===
 Final intervention label: BP 
@@ -82,11 +80,10 @@ Interventions: sodium
 === Setting Initial Population States ===
 
 === Running State Transition Model ===
-Projecting from 2017 to 2058...
+Projecting from 2017 to 2050 ...
   Year 2027 
   Year 2037 
   Year 2047 
-  Year 2057 
 
 === Projection Complete ===
 Final intervention label: Salt 
@@ -108,11 +105,10 @@ Interventions: tfa
 === Setting Initial Population States ===
 
 === Running State Transition Model ===
-Projecting from 2017 to 2058...
+Projecting from 2017 to 2050 ...
   Year 2027 
   Year 2037 
   Year 2047 
-  Year 2057 
 
 === Projection Complete ===
 Final intervention label: TFA 
@@ -136,11 +132,10 @@ Interventions: statins
 === Setting Initial Population States ===
 
 === Running State Transition Model ===
-Projecting from 2017 to 2058...
+Projecting from 2017 to 2050 ...
   Year 2027 
   Year 2037 
   Year 2047 
-  Year 2057 
 
 === Projection Complete ===
 Final intervention label: Statins 
@@ -175,11 +170,10 @@ Interventions: antihypertensive, sodium
 === Setting Initial Population States ===
 
 === Running State Transition Model ===
-Projecting from 2017 to 2058...
+Projecting from 2017 to 2050 ...
   Year 2027 
   Year 2037 
   Year 2047 
-  Year 2057 
 
 === Projection Complete ===
 Final intervention label: BP + Salt 
@@ -217,11 +211,10 @@ Interventions: antihypertensive, sodium, tfa
 === Setting Initial Population States ===
 
 === Running State Transition Model ===
-Projecting from 2017 to 2058...
+Projecting from 2017 to 2050 ...
   Year 2027 
   Year 2037 
   Year 2047 
-  Year 2057 
 
 === Projection Complete ===
 Final intervention label: BP + Salt + TFA 
@@ -264,13 +257,12 @@ Interventions: antihypertensive, sodium, tfa, statins
 === Setting Initial Population States ===
 
 === Running State Transition Model ===
-Projecting from 2017 to 2058...
+Projecting from 2017 to 2050 ...
   Year 2027 
   Year 2037 
   Year 2047 
-  Year 2057 
 
 === Projection Complete ===
 Final intervention label: BP + Salt + TFA + Statins 
 
-Successfully saved output to: C:/Users/wrgar/OneDrive - UW/02Work/ResolveToSaveLives/100mlives2/uw-rtsl-100mlives2/output//out_model/model_output_part_Maldives.rds 
+Successfully saved output to: C:/Users/wrgar/OneDrive - UW/02Work/ResolveToSaveLives/100mlives2/uw-rtsl-100mlives2/output/out_model//model_output_part_Maldives.rds 

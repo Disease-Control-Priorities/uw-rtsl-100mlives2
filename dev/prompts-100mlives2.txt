@@ -1,4 +1,49 @@
 
+Intervention relative risks	Vary cause-specific BP-lowering,sodium statin and TFA effects over their published confidence limits (min-max). A shared BP-risk parameter should change consistently in both hypertension and sodium modules.
+Vary statins primary- and secondary-prevention adherence separately. The WHO paper’s 0.50 and 0.70 to consevative low bounds
+
+#########################################3
+#########################################
+
+Write a prompt to ask Claude Code to: 1)
+
+Goal: update the manuscript to include and better characterize sensitivity analysis.
+
+Achieved SBP <130 mmHg	Initially retain eligibility at SBP ≥140, the same treatment expansion, and the same coverage denominator; change achieved SBP to 120–129 for newly controlled adults without diabetes. Your diabetes group already reaches that category. Describe this as intensified treatment among the same eligible population.
+
+Nonlinear implementation	Compare linear uptake with a delayed or S-shaped trajectory, holding baseline, final target and achievement year fixed. Changing the achievement year alone does not test trajectory shape.	R3.9–10
+
+Shared sodium–treatment pathway	Recalculate joint effects using sodium-shifted SBP before applying medication effects. 
+If that is impractical, use an explicitly labeled overlap stress test that attenuates sodium’s incremental benefit among newly controlled people. Preserve sodium benefits among untreated people.
+
+Partial achievement: 50% of every intervention
+
+Delayed implementation: Separately delay hypertension achievement from 2040 → 2045 and sodium from 2030 → 2035 and TFA five years
+
+Vary statins primary- and secondary-prevention adherence separately.
+
+
+do not create a long code/8*. R , create one subfile for every sensitivity eg 8.1*.R example that shoul run separately
+
+Also update manuscript/manuscript-100mlives2.Rmd and reports/manuscript-100mlives2-artifacts.Rmd to have an accurate description of the sensitivy results 
+in main text and in supplementary material
+
+If you identify a prompt that needs to be modified but I did not included,  list it and ask me if I should include it before starting the execution
+
+report the results in manuscript/manuscript-100mlives2.Rmd supplementary material - sensitivity section and brief cross refence in main body text. Include a tornado plot 
+to summarize this and existing sensitivity analysis.
+
+Files allowed to update with minimal required updates, not a full refactor.
+
+code/8. run_sensitivity.R
+code/8.0_sensitivity_helpers.R
+code/0. master.R
+manuscript/manuscript-100mlives2.Rmd
+reports/manuscript-100mlives2-artifacts.Rmd
+Export the prompt as a .md file
+
+
+
 #########################################3
 #########################################
 
