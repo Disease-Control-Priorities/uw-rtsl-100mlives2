@@ -172,9 +172,12 @@ model_scenarios_reference <- function() {
 # --stage7-workers=<n> (master) or --dsa-workers=<n> (stage 8).
 model_run_defaults <- function() list(workers = 3L)
 
-# Stops on a missing, malformed or unsupported setting. Options whose non-reference behaviour is
-# not implemented yet (trajectory shapes other than "linear", joint pathways other than
-# "multiplicative") are refused here and in the engine.
+# Stops on a missing, malformed or unsupported setting. Non-reference options used only by the
+# stage-8 sensitivity families (dev/sensitivity_families_implementation.md), never set by
+# model_params_reference(): shapes "backloaded" and "s_shaped" (scaleup_shapes in the engine);
+# bp_evidence$joint_pathway = "overlap", which requires bp_evidence$overlap_attenuation in [0, 1];
+# hypertension$achieved_sbp_baseline, the achieved bin of people controlled at baseline when it
+# differs from that of the newly controlled (absent = achieved_sbp).
 validate_model_params <- function(p) {
   bad <- function(...) stop("Model parameters: ", ..., call. = FALSE)
   num1 <- function(x, lo = -Inf, hi = Inf) is.numeric(x) && length(x) == 1L && is.finite(x) && x >= lo && x <= hi
@@ -207,11 +210,16 @@ validate_model_params <- function(p) {
   if (!setequal(names(e$ettehad_cause_map), m$causes)) bad("bp_evidence$ettehad_cause_map must name every model cause")
   if (!setequal(names(e$ettehad_bin_map), bins)) bad("bp_evidence$ettehad_bin_map must map every SBP bin")
   if (!num1(e$ettehad_reference_tol, 0, 1e-6)) bad("bp_evidence$ettehad_reference_tol invalid")
-  if (!identical(e$joint_pathway, "multiplicative"))
-    bad("bp_evidence$joint_pathway '", e$joint_pathway, "' is not implemented; the reference is \"multiplicative\"")
+  if (identical(e$joint_pathway, "multiplicative")) {
+    if (!is.null(e$overlap_attenuation)) bad("bp_evidence$overlap_attenuation is used only with joint_pathway \"overlap\"")
+  } else if (identical(e$joint_pathway, "overlap")) {
+    if (!num1(e$overlap_attenuation, 0, 1)) bad("bp_evidence$joint_pathway \"overlap\" needs overlap_attenuation in [0, 1]")
+  } else bad("bp_evidence$joint_pathway '", e$joint_pathway, "' is not implemented (\"multiplicative\" or \"overlap\")")
+  shapes <- c("linear", "backloaded", "s_shaped")   # = scaleup_shapes of code/7.0_model_engine.R
   for (s in c("hypertension", "sodium", "statins")) {
     q <- p[[s]]
-    if (!identical(q$shape, "linear")) bad(s, "$shape '", q$shape, "' is not implemented; the reference is \"linear\"")
+    if (!is.character(q$shape) || length(q$shape) != 1L || !q$shape %in% shapes)
+      bad(s, "$shape '", paste(q$shape, collapse = ","), "' is not implemented (", paste(shapes, collapse = ", "), ")")
     if (!yr1(q$start_year) || !yr1(q$target_year) || q$target_year < q$start_year) bad(s, " start/target years invalid")
   }
   for (s in c("hypertension", "sodium", "tfa", "statins"))
@@ -220,9 +228,13 @@ validate_model_params <- function(p) {
   if (!num1(h$target_control, 0, 1)) bad("hypertension$target_control must be in [0, 1]")
   if (!yr1(h$baseline_year)) bad("hypertension$baseline_year invalid")
   if (!length(h$eligible_bins) || !all(h$eligible_bins %in% bins)) bad("hypertension$eligible_bins must be SBP bins")
-  if (!setequal(names(h$achieved_sbp), c("nodiabetes", "diabetes")) || !all(h$achieved_sbp %in% bins) ||
-      any(match(h$achieved_sbp, bins) >= min(match(h$eligible_bins, bins))))
-    bad("hypertension$achieved_sbp must name SBP bins below every eligible bin, for nodiabetes and diabetes")
+  for (k in c("achieved_sbp", "achieved_sbp_baseline")) {
+    a <- h[[k]]
+    if (k == "achieved_sbp_baseline" && is.null(a)) next
+    if (!is.character(a) || !setequal(names(a), c("nodiabetes", "diabetes")) || length(a) != 2L || !all(a %in% bins) ||
+        any(match(a, bins) >= min(match(h$eligible_bins, bins))))
+      bad("hypertension$", k, " must name SBP bins below every eligible bin, for nodiabetes and diabetes")
+  }
   if (!setequal(names(h$cf_reduction_per_control), m$causes) || any(!is.finite(h$cf_reduction_per_control)) ||
       any(h$cf_reduction_per_control < 0 | h$cf_reduction_per_control > 1))
     bad("hypertension$cf_reduction_per_control must give a value in [0, 1] for every model cause")

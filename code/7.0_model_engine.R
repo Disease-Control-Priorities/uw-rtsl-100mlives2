@@ -38,6 +38,12 @@
 #   - operational: warnings are logged without stopping a country (the earlier handler
 #     returned NULL on the first warning), errors and failed saves are recorded per country,
 #     and the run is marked incomplete if any required country fails.
+# Sensitivity extensions (2026-12-01, dev/sensitivity_families_implementation.md), inactive with
+# the reference parameters, whose code paths are unchanged: scale-up shapes "backloaded" and
+# "s_shaped" (scaleup_fraction), a separate achieved SBP for people controlled at baseline
+# (hypertension$achieved_sbp_baseline) and the "overlap" joint BP pathway (bp_evidence$joint_pathway,
+# overlap_attenuation; overlap_share_newly_controlled). Reference equivalence of this file is
+# checked against the production outputs by run_dsa_engine_check() (code/8.0_sensitivity_helpers.R).
 #===============================================================================
 
 #...........................................................
@@ -180,13 +186,23 @@ model_countries <- function(data_in, params) {
 # (the start year already takes the first step): x = clamp((year - start + 1)/(target - start + 1), 0, 1).
 # Returns level * f(x): 0 before start_year, level after target_year. For the linear shape the
 # value is computed as level * steps / total steps (the reference arithmetic); level may be a vector.
+# Sensitivity shapes (code/8.5_sensitivity_scaleup_shape.R): "backloaded" f(x) = x^2 and
+# "s_shaped" f(x) = 3x^2 - 2x^3, both monotone on [0, 1] with f(0) = 0 and f(1) = 1, so the baseline
+# before start_year, the start year, the target and the target year are kept (the first-year value changes).
+scaleup_shapes <- c("linear", "backloaded", "s_shaped")
 scaleup_fraction <- function(year, start_year, target_year, shape = "linear", level = 1) {
-  if (!identical(shape, "linear"))
-    stop("scaleup_fraction: shape '", shape, "' is not implemented; the reference uses \"linear\".", call. = FALSE)
+  if (!is.character(shape) || length(shape) != 1L || !shape %in% scaleup_shapes)
+    stop("scaleup_fraction: shape '", paste(shape, collapse = ","), "' is not one of ", paste(scaleup_shapes, collapse = ", "), call. = FALSE)
   level   <- rep_len(level, length(year))
   elapsed <- pmax(0, year - start_year + 1)
   total   <- target_year - start_year + 1
-  out <- pmin(level * elapsed / total, level)
+  if (identical(shape, "linear")) {
+    out <- pmin(level * elapsed / total, level)     # reference arithmetic, unchanged
+  } else {
+    x <- pmin(elapsed / total, 1)
+    f <- if (identical(shape, "backloaded")) x^2 else 3 * x^2 - 2 * x^3
+    out <- level * f
+  }
   out[year < start_year] <- 0
   late <- year > target_year
   out[late] <- level[late]
@@ -296,7 +312,11 @@ apply_coverage_adjustment <- function(effect_size, coverage_t, coverage_0 = 0) {
 # Each returns the country's rates with IR, CF and the effect ratios eff_ir, eff_cf.
 
 ## Hypertension control: newly controlled people in eligible bins move to the achieved bin.
-calculate_antihypertensive_impact <- function(intervention_rates, Country, DT.in, dt_gbd_rr, ettehad, p, baseline_ctrl) {
+## ettehad$effects_baseline (sensitivity only; absent in the reference) holds the effect of the people
+## controlled at baseline when their achieved bin differs from that of the newly controlled.
+## keep_bins = TRUE (overlap pathway only) attaches the per-bin quantities as attribute "bins".
+calculate_antihypertensive_impact <- function(intervention_rates, Country, DT.in, dt_gbd_rr, ettehad, p, baseline_ctrl,
+                                              keep_bins = FALSE) {
   cat(" - Calculating antihypertensive impact using ETIHAD effect sizes\n")
   baseline_ctrl <- max(min(baseline_ctrl, 1), 0)
   bp_prob_base <- get.bp.prob(DT.in, rx = 0, drugaroc = "baseline")
@@ -310,6 +330,10 @@ calculate_antihypertensive_impact <- function(intervention_rates, Country, DT.in
   etihad_effects <- merge(etihad_effects, diabetes_prop, all.x = TRUE)
   etihad_effects[, etihad_effect := calculate_etihad_cumulative_rr(bp_cat, cause, diabetes_weight = diabetes,
                                                                    etihad_rr_table = ettehad$effects)]
+  sep_base <- !is.null(ettehad$effects_baseline)
+  if (sep_base)
+    etihad_effects[, etihad_effect_base := calculate_etihad_cumulative_rr(bp_cat, cause, diabetes_weight = diabetes,
+                                                                          etihad_rr_table = ettehad$effects_baseline)]
   etihad_effects[, c("diabetes", "N") := NULL]
   dt_baseline <- merge(dt_baseline, etihad_effects, by = c("location", "year", "age", "sex", "bp_cat", "cause"), all.x = TRUE)
 
@@ -325,12 +349,26 @@ calculate_antihypertensive_impact <- function(intervention_rates, Country, DT.in
   dt_baseline[, coverage_increment := NULL]
 
   # Incidence: bin incidence reduced by the incremental effect, re-aggregated with the untreated bin shares
-  dt_baseline[, effect_size_t := apply_coverage_adjustment(etihad_effect, coverage_t, coverage_0 = coverage_0)]
+  if (sep_base) {
+    # newly controlled reach the scenario's achieved bin; people controlled at baseline keep theirs:
+    # h = E_new (c_t - c_0) / (1 - E_base c_0) (equals the call below when the two tables are equal)
+    dt_baseline[, effect_size_t := etihad_effect * (coverage_t - coverage_0) / (1 - etihad_effect_base * coverage_0)]
+  } else {
+    dt_baseline[, effect_size_t := apply_coverage_adjustment(etihad_effect, coverage_t, coverage_0 = coverage_0)]
+  }
   dt_baseline[, IR_bin_new := IR_bin * (1 - effect_size_t)]
   dt_baseline[, IR_new := sum(IR_bin_new * prob), by = .(age, sex, location, cause, year)]
   if (baseline_ctrl >= p$target_control) dt_baseline[, IR_new := IR]
   dt_baseline[year < p$start_year, IR_new := IR]
   dt_baseline[, eff_ir := IR_new / IR]
+  bins <- NULL
+  if (keep_bins) {
+    # Per-bin quantities for the overlap pathway (dev/sensitivity_families_implementation.md, section 4):
+    # h = incremental effect, w_nc = newly controlled share of the bin's baseline incidence.
+    if (!sep_base) dt_baseline[, etihad_effect_base := etihad_effect]
+    bins <- unique(dt_baseline[, .(age, sex, location, cause, year, bp_cat, prob, IR_bin, h = effect_size_t,
+                                   w_nc = pmax(coverage_t - coverage_0, 0) * (1 - etihad_effect) / (1 - etihad_effect_base * coverage_0))])
+  }
 
   # Case fatality: reduction per unit of incremental control coverage (eligible bins, prob-weighted)
   cf_etihad <- data.table(cause = names(p$cf_reduction_per_control), cf_reduction_per_control = unname(p$cf_reduction_per_control))
@@ -350,12 +388,14 @@ calculate_antihypertensive_impact <- function(intervention_rates, Country, DT.in
   setorder(dt_final, year, sex, location, cause, age)
   cat("  - ETIHAD effect sizes applied successfully\n")
   cat("  - Baseline control =", baseline_ctrl, "; target control =", p$target_control, "by", p$target_year, "\n")
+  if (keep_bins) attr(dt_final, "bins") <- bins
   dt_final
 }
 
 ## Sodium reduction: intake falls to the floor-limited target; SBP falls by the dose-response;
 ## each bin's incidence falls by (1 - RR10) * SBP fall / 10. No CF effect.
-calculate_sodium_impact <- function(intervention_rates, Country, DT.in, dt_gbd_rr, ettehad, p) {
+## keep_bins = TRUE (overlap pathway only) attaches the per-bin effect s as attribute "bins".
+calculate_sodium_impact <- function(intervention_rates, Country, DT.in, dt_gbd_rr, ettehad, p, keep_bins = FALSE) {
   cat(" - Calculating sodium impact using ETIHAD effect sizes\n")
   bp_prob_base <- get.bp.prob(DT.in, rx = 0, drugaroc = "baseline")
   dt_baseline <- calculate_baseline_incidence_gbd(copy(bp_prob_base), intervention_rates, Country, dt_gbd_rr)
@@ -388,6 +428,7 @@ calculate_sodium_impact <- function(intervention_rates, Country, DT.in, dt_gbd_r
   dt_baseline <- merge(dt_baseline, ettehad$rr_bins, by = c("bp_cat", "cause"), all.x = TRUE)
   dt_baseline[, etihad_effect := (1 - rr_per_10mmhg)]
   dt_baseline[, etihad_effect_sodium := etihad_effect * (1 / p$rr_step_mmhg) * sbp_reduction]
+  bins <- if (keep_bins) unique(dt_baseline[, .(age, sex, location, cause, year, bp_cat, s = etihad_effect_sodium)]) else NULL
   dt_baseline[, IR_bin_new := IR_bin * (1 - etihad_effect_sodium)]
   dt_baseline[, IR_new := sum(IR_bin_new * prob), by = .(age, sex, location, cause, year)]
   dt_baseline[year < p$start_year, IR_new := IR]
@@ -401,7 +442,23 @@ calculate_sodium_impact <- function(intervention_rates, Country, DT.in, dt_gbd_r
   cat("  - ETIHAD effect sizes applied successfully to sodium intervention\n")
   cat("  - Sodium reduction scales linearly from 0 (", p$start_year, ") to full reduction (", p$target_year, ")\n")
   cat("  - Using", p$method, "method with salteff =", p$reduction, "\n")
+  if (keep_bins) attr(dt_final, "bins") <- bins
   dt_final
+}
+
+## Overlap pathway (sensitivity only): newly controlled share of sodium's risk-weighted incidence
+## reduction in each stratum, phi = sum(q w s) / sum(q (1 - h) s), q = prob * IR_bin; 0 when the
+## denominator is 0. Derivation: dev/sensitivity_families_implementation.md, section 4.
+overlap_share_newly_controlled <- function(bins_bp, bins_salt) {
+  keys <- c("age", "sex", "location", "cause", "year", "bp_cat")
+  if (is.null(bins_bp) || is.null(bins_salt) || anyDuplicated(bins_bp, by = keys) || anyDuplicated(bins_salt, by = keys))
+    stop("overlap pathway: per-bin inputs missing or not unique", call. = FALSE)
+  x <- merge(bins_bp, bins_salt, by = keys)
+  if (nrow(x) != nrow(bins_bp) || nrow(x) != nrow(bins_salt)) stop("overlap pathway: per-bin keys differ between modules", call. = FALSE)
+  if (anyNA(x$prob) || anyNA(x$IR_bin) || anyNA(x$h) || anyNA(x$w_nc) || anyNA(x$s)) stop("overlap pathway: NA in per-bin inputs", call. = FALSE)
+  out <- x[, .(num = sum(prob * IR_bin * w_nc * s), den = sum(prob * IR_bin * (1 - h) * s)), by = .(age, sex, location, cause, year)]
+  out[, phi_nc := ifelse(den > 0, pmin(pmax(num / den, 0), 1), 0)]
+  out[, .(age, sex, location, cause, year, phi_nc)]
 }
 
 ## TFA: from start_year intake falls to the target; IHD case fatality falls by
@@ -553,12 +610,16 @@ project_country <- function(Country, interventions, ctx, params) {
   applied_interventions <- character()
   intervention_label <- "baseline"
   intervention_effects <- list()
+  # Overlap pathway (sensitivity only): needs both modules' per-bin quantities.
+  overlap <- identical(params$bp_evidence$joint_pathway, "overlap") && all(c("antihypertensive", "sodium") %in% interventions)
 
   ## Hypertension control
   if ("antihypertensive" %in% interventions) {
     cat("\n=== Applying Antihypertensive Therapy ===\n")
     intervention_rates_drug <- calculate_antihypertensive_impact(
-      intervention_rates_bau, Country, copy(DT.in), ctx$gbd_rr, ctx$ettehad, params$hypertension, baseline_ctrl = baseline_ctrl_loc)
+      intervention_rates_bau, Country, copy(DT.in), ctx$gbd_rr, ctx$ettehad, params$hypertension, baseline_ctrl = baseline_ctrl_loc,
+      keep_bins = overlap)
+    if (overlap) bins_bp <- attr(intervention_rates_drug, "bins")
     intervention_effects[["antihypertensive"]] <-
       intervention_rates_drug[, .(age, sex, location, cause, year, eff_ir_bp = eff_ir, eff_cf_bp = eff_cf)]
     applied_interventions <- c(applied_interventions, "BP")
@@ -568,16 +629,19 @@ project_country <- function(Country, interventions, ctx, params) {
   if ("sodium" %in% interventions) {
     cat("\n=== Applying Sodium Intervention ===\n")
     intervention_rates_sodium <- calculate_sodium_impact(
-      intervention_rates_bau, Country, DT.in.sodium, ctx$gbd_rr, ctx$ettehad, params$sodium)
+      intervention_rates_bau, Country, DT.in.sodium, ctx$gbd_rr, ctx$ettehad, params$sodium, keep_bins = overlap)
+    if (overlap) bins_salt <- attr(intervention_rates_sodium, "bins")
     intervention_effects[["sodium"]] <-
       intervention_rates_sodium[, .(age, sex, location, cause, year, eff_ir_salt = eff_ir, eff_cf_salt = eff_cf)]
     applied_interventions <- c(applied_interventions, "Salt")
   }
 
-  ## Joint BP pathway: multiplicative combination of the hypertension and sodium ratios
+  ## Joint BP pathway: multiplicative combination of the hypertension and sodium ratios (reference);
+  ## "overlap" (sensitivity only) adds back theta * phi of sodium's joint incidence reduction:
+  ## eff_ir = eff_bp * eff_salt + theta * phi * eff_bp * (1 - eff_salt), exactly the product when theta = 0.
   if (length(intervention_effects) > 0) {
     cat("\n=== Combining BP-related intervention effects ===\n")
-    if (!identical(params$bp_evidence$joint_pathway, "multiplicative"))
+    if (!params$bp_evidence$joint_pathway %in% c("multiplicative", "overlap"))
       stop("joint_pathway '", params$bp_evidence$joint_pathway, "' is not implemented", call. = FALSE)
     intervention_rates <- copy(intervention_rates_bau)
     for (int_name in names(intervention_effects)) {
@@ -586,6 +650,15 @@ project_country <- function(Country, interventions, ctx, params) {
     }
     if ("antihypertensive" %in% interventions && "sodium" %in% interventions) {
       intervention_rates[, `:=`(eff_ir = eff_ir_bp * eff_ir_salt, eff_cf = eff_cf_bp * eff_cf_salt)]
+      if (overlap) {
+        theta <- params$bp_evidence$overlap_attenuation
+        phi <- overlap_share_newly_controlled(bins_bp, bins_salt)
+        intervention_rates[phi, phi_nc := i.phi_nc, on = .(age, sex, location, cause, year)]
+        intervention_rates[is.na(phi_nc), phi_nc := 0]
+        intervention_rates[, eff_ir := eff_ir + theta * phi_nc * eff_ir_bp * (1 - eff_ir_salt)]
+        intervention_rates[, phi_nc := NULL]
+        cat("  Overlap pathway: attenuation", theta, "of sodium's reduction among the newly controlled\n")
+      }
     } else if ("antihypertensive" %in% interventions) {
       intervention_rates[, `:=`(eff_ir = eff_ir_bp, eff_cf = eff_cf_bp)]
     } else if ("sodium" %in% interventions) {
@@ -743,9 +816,12 @@ run_model <- function(params, scenarios, countries, inputs, rates, bp, out_dir, 
       !all(vapply(scenarios, function(s) is.character(s) && all(s %in% c("antihypertensive", "sodium", "tfa", "statins")), logical(1))))
     stop("run_model: scenarios must be a named list of intervention vectors", call. = FALSE)
   for (s in c("hypertension", "sodium", "statins"))
-    if (!identical(params[[s]]$shape, "linear")) stop("run_model: ", s, " shape '", params[[s]]$shape, "' is not implemented", call. = FALSE)
-  if (!identical(params$bp_evidence$joint_pathway, "multiplicative"))
-    stop("run_model: joint_pathway '", params$bp_evidence$joint_pathway, "' is not implemented", call. = FALSE)
+    if (!isTRUE(params[[s]]$shape %in% scaleup_shapes)) stop("run_model: ", s, " shape '", params[[s]]$shape, "' is not implemented", call. = FALSE)
+  jp <- params$bp_evidence$joint_pathway
+  if (!(identical(jp, "multiplicative") && is.null(params$bp_evidence$overlap_attenuation)) &&
+      !(identical(jp, "overlap") && is.numeric(params$bp_evidence$overlap_attenuation) && length(params$bp_evidence$overlap_attenuation) == 1L &&
+        isTRUE(params$bp_evidence$overlap_attenuation >= 0 && params$bp_evidence$overlap_attenuation <= 1)))
+    stop("run_model: joint_pathway '", jp, "' with these settings is not implemented", call. = FALSE)
   countries <- as.character(countries)
   if (!length(countries) || anyDuplicated(countries)) stop("run_model: countries must be unique location names", call. = FALSE)
   miss <- setdiff(countries, intersect(unique(rates$location), unique(bp$data_in$location)))
@@ -755,12 +831,20 @@ run_model <- function(params, scenarios, countries, inputs, rates, bp, out_dir, 
   dir.create(out_dir, recursive = TRUE, showWarnings = FALSE)
 
   # Ettehad mappings for these achieved-SBP targets; the reference targets must reproduce the stored table.
+  # achieved_sbp_baseline (sensitivity only): the achieved bin of people controlled at baseline, when it
+  # differs from that of the newly controlled; a second table is then built for them.
   h <- params$hypertension; e <- params$bp_evidence
   ettehad <- build_ettehad_effects(inputs$ettehad_rr10, h$achieved_sbp, h$eligible_bins, params$model$bp_bins,
                                    e$ettehad_bin_map, e$ettehad_cause_map)
-  ref_targets <- identical(h$achieved_sbp[c("nodiabetes", "diabetes")], c(nodiabetes = "130-139", diabetes = "120-129")) &&
+  base_targets <- if (is.null(h$achieved_sbp_baseline)) h$achieved_sbp else h$achieved_sbp_baseline
+  sep_base <- !identical(base_targets[c("nodiabetes", "diabetes")], h$achieved_sbp[c("nodiabetes", "diabetes")])
+  if (sep_base)
+    ettehad$effects_baseline <- build_ettehad_effects(inputs$ettehad_rr10, base_targets, h$eligible_bins, params$model$bp_bins,
+                                                      e$ettehad_bin_map, e$ettehad_cause_map)$effects
+  ref_targets <- identical(base_targets[c("nodiabetes", "diabetes")], c(nodiabetes = "130-139", diabetes = "120-129")) &&
     identical(h$eligible_bins, c("140-149", "150-159", "160-169", "170-179", "180+"))
-  ett_diff <- if (ref_targets) compare_ettehad_effects(ettehad$effects, inputs$ettehad_effects_ref) else NA_real_
+  ett_diff <- if (ref_targets) compare_ettehad_effects(if (sep_base) ettehad$effects_baseline else ettehad$effects,
+                                                       inputs$ettehad_effects_ref) else NA_real_
   if (ref_targets && !(ett_diff <= e$ettehad_reference_tol))
     stop("run_model: rebuilt Ettehad effects differ from the stored reference table by ", ett_diff, call. = FALSE)
 
@@ -820,8 +904,9 @@ run_model <- function(params, scenarios, countries, inputs, rates, bp, out_dir, 
        minutes = minutes, workers = workers, out_dir = out_dir, expected_countries = countries,
        scenarios = scenarios, params = params, params_config = params$meta$config,
        params_fingerprint = model_fingerprint(params), scenarios_fingerprint = model_fingerprint(scenarios),
-       ettehad = list(achieved_sbp = h$achieved_sbp, eligible_bins = h$eligible_bins,
-                      max_abs_diff_vs_reference_table = ett_diff),
+       ettehad = c(list(achieved_sbp = h$achieved_sbp, eligible_bins = h$eligible_bins,
+                        max_abs_diff_vs_reference_table = ett_diff),
+                   if (sep_base) list(achieved_sbp_baseline = base_targets)),
        inputs = inputs$provenance$files, countries = st[order(country)], cluster_error = cluster_error)
 }
 

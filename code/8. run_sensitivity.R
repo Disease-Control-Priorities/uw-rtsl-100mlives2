@@ -1,15 +1,19 @@
 #===============================================================================
-# code/8. run_sensitivity.R  --  Stage 8: deterministic mortality-trend sensitivity analyses
+# code/8. run_sensitivity.R  --  Stage 8: deterministic sensitivity analyses (dispatcher)
 #-------------------------------------------------------------------------------
-# Sourced by code/0. master.R (stage 8) after its setup section. Runs the alternative trend
-# blocks of Table S8, one after another (memory), each in its own R process:
+# Sourced by code/0. master.R (stage 8) after its setup section. Each analysis runs in its own R process.
+# Mortality-trend blocks of Table S8 (default when --dsa is not given), one after another (memory):
 #   ihme_foresight  code/8.1_sensitivity_ihme_foresight.R  -> output/uncertainty/dsa/out_model_ihme_foresight/
 #   lc              code/8.2_sensitivity_lc.R              -> output/uncertainty/dsa/out_model_lc/
 #   no_trends       code/8.3_sensitivity_no_trends.R       -> output/uncertainty/dsa/out_model_no_trends/
+# Intervention sensitivity families (Table S12), each against the production BAU:
+#   sbp_target, scaleup_shape, shared_pathway, partial_achievement, implementation_delay, statin_adherence
+#   (code/8.4-8.9, -> output/uncertainty/dsa/<family>/); "--dsa=families" selects all six.
+#   engine_check: reference equivalence of the current engine (needed by the families; runs first).
 # The base case is the production run (output/out_model/, stage 7); it is not rerun here.
 # Shared execution, isolation and validation: code/8.0_sensitivity_helpers.R.
-# Master options: --dsa=<names> (subset), --dsa-pilot=<countries> (execution check only),
-# --dsa-workers=<n> (PSOCK workers per analysis; default dsa_default_workers = 3).
+# Master options: --dsa=<names> (subset), --dsa-pilot=<countries> (execution check only; "default" = the
+# families' five pilot countries), --dsa-workers=<n> (PSOCK workers per analysis; default 3).
 #===============================================================================
 
 local({
@@ -18,16 +22,33 @@ local({
   source(paste0(wd_code, "8.0_sensitivity_helpers.R"))
   subfiles <- c(ihme_foresight = "8.1_sensitivity_ihme_foresight.R", lc = "8.2_sensitivity_lc.R",
                 no_trends = "8.3_sensitivity_no_trends.R")
-  for (f in subfiles) source(paste0(wd_code, f))
+  old_opt <- options(rtsl.dsa_define_only = TRUE)            # subfiles define their family without running it
+  for (f in c(subfiles, dsa_family_files)) source(paste0(wd_code, f))
+  options(old_opt)
 
   sel   <- if (exists("dsa_analyses") && !is.null(dsa_analyses)) dsa_analyses else names(subfiles)
+  if ("families" %in% sel) sel <- unique(c(setdiff(sel, "families"), names(dsa_family_files)))
   pilot <- if (exists("dsa_pilot")) dsa_pilot else NULL
+  if (identical(pilot, "default")) pilot <- dsa_family_pilot_countries
   workers <- if (exists("dsa_workers") && length(dsa_workers)) dsa_workers else dsa_default_workers
-  if (length(setdiff(sel, names(subfiles))))
-    stop("Stage 8: unknown analyses ", paste(setdiff(sel, names(subfiles)), collapse = ", "),
-         "; choose from ", paste(names(subfiles), collapse = ", "), call. = FALSE)
-
+  known <- c(names(subfiles), names(dsa_family_files), "engine_check")
+  if (length(setdiff(sel, known)))
+    stop("Stage 8: unknown analyses ", paste(setdiff(sel, known), collapse = ", "), "; choose from ",
+         paste(c(known, "families"), collapse = ", "), call. = FALSE)
   t0 <- Sys.time()
+  if ("engine_check" %in% sel) run_dsa_engine_check(countries = pilot, workers = workers)
+  fam_sel <- intersect(names(dsa_family_files), sel)
+  if (length(fam_sel)) {
+    fres <- rbindlist(lapply(fam_sel, function(a) dsa_family_run(get(paste0("dsa_family_", a)), countries = pilot, workers = workers)), fill = TRUE)
+    print(fres[, .(family, variant, status, run_id, countries, all_four_dd_M = round(all_four_dd_M, 3),
+                   all_four_change_M = round(all_four_change_M, 3), detail)])
+    if (any(fres$status != if (is.null(pilot)) "complete" else "pilot"))
+      stop("Stage 8: not every family variant completed and validated", call. = FALSE)
+    assign("dsa_family_results", fres, envir = globalenv())
+  }
+  sel <- intersect(names(subfiles), sel)
+  if (!length(sel)) return(invisible(NULL))
+
   res <- rbindlist(lapply(sel, function(a) get(paste0("run_dsa_", a))(countries = pilot, workers = workers)))
 
   # Completion: every analysis passed its own validation, and the inputs no trend switch

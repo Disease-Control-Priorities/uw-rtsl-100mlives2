@@ -69,14 +69,19 @@ setwd(wd_code)
 # code/7.1_model_params.R), e.g.   Rscript "code/0. master.R" 6 7 "--stage7-workers=2"
 # Option --setup-only: run the setup section only (no stage), e.g. Rscript "code/0. master.R" --setup-only
 
-# Stage 8 options (default: all three analyses, every modelled country):
-#   --dsa=<a>,<b>            run only the named analyses: ihme_foresight, lc, no_trends
-#   --dsa-pilot=<A>,<B>      execution check on the named countries only; written under
-#                            output/uncertainty/dsa/pilot/ and never read as manuscript results
+# Stage 8 options (default: the three mortality-trend analyses, every modelled country):
+#   --dsa=<a>,<b>            run only the named analyses: ihme_foresight, lc, no_trends; the intervention
+#                            families sbp_target, scaleup_shape, shared_pathway, partial_achievement,
+#                            implementation_delay, statin_adherence ("families" = all six); engine_check
+#                            (reference equivalence of the current engine, required by the families)
+#   --dsa-pilot=<A>,<B>      execution check on the named countries only ("default" = the families' five
+#                            pilot countries); written under output/uncertainty/dsa/pilot/, never manuscript results
 #   --dsa-workers=<n>        PSOCK workers per analysis (default 3; use 2 if workers die)
-#   Rscript "code/0. master.R" 8                       (all three analyses)
+#   Rscript "code/0. master.R" 8                       (the three trend analyses)
 #   Rscript "code/0. master.R" 8 "--dsa=lc"            (one analysis)
-#   Rscript "code/0. master.R" 8 "--dsa-pilot=Norway"  (pilot of all three)
+#   Rscript "code/0. master.R" 8 "--dsa=engine_check,families"   (engine check, then the six families)
+#   Rscript "code/0. master.R" 8 "--dsa-pilot=Norway"  (pilot of the three trend analyses)
+# Each family also runs on its own: Rscript -e "source('code/8.4_sensitivity_sbp_target.R')" (code/8.4-8.9).
 
 # (in setup-only mode via the option, the calling script's own command-line arguments are not read)
 run_args  <- if (.rtsl_setup_only) character(0) else commandArgs(trailingOnly = TRUE)

@@ -191,7 +191,10 @@ Every manuscript-specific number, table and figure, in manuscript order. Status 
 `reproduced` (calculated here from repo inputs/outputs), `fixed_external` (published literature,
 hard-coded with citation), `static_content` (author-written text) and `preserved_pending` (a model
 result that cannot be recalculated yet; legacy value kept and tagged `REPRO_PENDING`). The mortality-trend
-sensitivity results (Table S8) are reproduced from the stage-8 runs (section 19). The remaining preserved model
+sensitivity results (Table S8) are reproduced from the stage-8 runs (section 19), and the intervention sensitivity
+results (Table S12, Figure S7) from the stage-8 intervention families and engine check (section 19b). Model
+parameters are the resolved reference parameters saved with the production run (statin adherence 0.575 primary,
+0.644 secondary), not constants read from code. The remaining preserved model
 results (Kontis-methods replications, counterfactual runs) come from runs with the legacy
 two-pass calibration and the earlier independently forecast (Lee-Carter) mortality trends: they predate the
 single-pass calibration in `code/5. calibration.R` and the coherent trends, and are not consistent with the
@@ -299,6 +302,32 @@ sens_lc_bau_M|scalar|Results: Sensitivity analysis|reproduced|million|new|DSA:de
 sens_foresight_bau_M|scalar|Results: Sensitivity analysis|reproduced|million|new|DSA:dead (ihme_foresight)|BAU of that run; W; 4 causes|sum of BAU deaths (Table S8)|tableS8|artifacts/scalars.rds|
 sens_lc_pop_spread_pct|scalar|Supplement: Sensitivity analysis|reproduced|%|new|DSA:pop (lc)|LC run; BAU; W; per country, the four cause models|largest (max - min) / mean of the cause models' adult population summed over W, across countries, 2 decimals|tableS8|artifacts/scalars.rds|
 sens_dd_range_M|scalar|Results: Sensitivity analysis|reproduced|million range|new|MO:dead; DSA:dead; DSM|All vs each block's own BAU; W; the four Table S8 trend blocks|lowest to highest deaths delayed of the All row across the four blocks, 1 decimal (value = lowest)|tableS8|artifacts/scalars.rds|
+sens12_n_variants|scalar|Methods: Sensitivity analyses|reproduced|count|new|DSF|six intervention families|number of reported variants (family manifests)|tableS12|artifacts/scalars.rds|
+sens12_ref_adh_primary|scalar|Supplement: Intervention sensitivity analyses|reproduced|%|new|MRM:params|reference run|primary-prevention statin adherence of the reference|tableS12|artifacts/scalars.rds|
+sens12_ref_adh_secondary|scalar|Supplement: Intervention sensitivity analyses|reproduced|%|new|MRM:params|reference run|secondary-prevention statin adherence of the reference (corrected 0.644)|tableS12|artifacts/scalars.rds|
+sens12_adh_primary_ci|scalar|Methods: Sensitivity analyses; Supplement|reproduced|% range|new|DSF:params|statin_adherence primary_lower / primary_upper|executed lower-upper primary adherence (value = lower)|tableS12|artifacts/scalars.rds|
+sens12_adh_secondary_ci|scalar|Methods: Sensitivity analyses; Supplement|reproduced|% range|new|DSF:params|statin_adherence secondary_lower / secondary_upper|executed lower-upper secondary adherence (value = lower)|tableS12|artifacts/scalars.rds|
+sens12_sbp_all_change_M|scalar|Results: Intervention sensitivity; Discussion (limitations)|reproduced|million|new|MO:dead; DSF|sbp_target/sbp120_nodiab; package vs reference package; W|abs(change in deaths delayed); direction checked (increase)|tableS12|artifacts/scalars.rds|
+sens12_sbp_all_change_pct|scalar|Results: Intervention sensitivity; Discussion (limitations)|reproduced|%|new|MO:dead; DSF|as above|abs(change / reference deaths delayed)|tableS12|artifacts/scalars.rds|
+sens12_sbp_htn_change_M|scalar|Supplement: Intervention sensitivity analyses|reproduced|million|new|MO:dead; DSF|sbp_target/sbp120_nodiab; hypertension alone; W|abs(change); direction checked (increase)|tableS12|artifacts/scalars.rds|
+sens12_sbp_htn_change_pct|scalar|Supplement: Intervention sensitivity analyses|reproduced|%|new|MO:dead; DSF|as above|abs(change / reference)|tableS12|artifacts/scalars.rds|
+sens12_shape_back_all_range_M|scalar|Results: Intervention sensitivity|reproduced|million range|new|MO:dead; DSF|scaleup_shape, three back-loaded variants; package; W|smallest-largest abs(change) (value = smallest); direction checked (decrease)|tableS12|artifacts/scalars.rds|
+sens12_shape_s_all_max_M|scalar|Results: Intervention sensitivity; Discussion|reproduced|million|new|MO:dead; DSF|scaleup_shape, three S-shaped variants; package; W|largest abs(change), 2 decimals (either sign)|tableS12|artifacts/scalars.rds|
+sens12_shape_htn_back_all_change_M|scalar|Supplement: Intervention sensitivity analyses|reproduced|million|new|MO:dead; DSF|scaleup_shape/htn_backloaded; package; W|abs(change); direction checked (decrease)|tableS12|artifacts/scalars.rds|
+sens12_overlap50_all_change_M|scalar|Results: Intervention sensitivity|reproduced|million|new|MO:dead; DSF|shared_pathway/overlap50; package; W|abs(change); direction checked (decrease)|tableS12|artifacts/scalars.rds|
+sens12_overlap100_all_change_M|scalar|Results: Intervention sensitivity; Discussion|reproduced|million|new|MO:dead; DSF|shared_pathway/overlap100; package; W|abs(change); direction checked (decrease)|tableS12|artifacts/scalars.rds|
+sens12_overlap100_all_change_pct|scalar|Results: Intervention sensitivity; Discussion|reproduced|%|new|MO:dead; DSF|as above|abs(change / reference)|tableS12|artifacts/scalars.rds|
+sens12_half_all_dd_M|scalar|Results: Intervention sensitivity; Discussion|reproduced|million|new|MO:dead; DSF|partial_achievement/all_half; package; W|deaths delayed|tableS12|artifacts/scalars.rds|
+sens12_half_all_change_pct|scalar|Results: Intervention sensitivity; Discussion|reproduced|%|new|MO:dead; DSF|as above|abs(change / reference); direction checked (decrease)|tableS12|artifacts/scalars.rds|
+sens12_half_htn_all_change_M|scalar|Supplement: Intervention sensitivity analyses|reproduced|million|new|MO:dead; DSF|partial_achievement/htn_half; package; W|abs(change); direction checked (decrease)|tableS12|artifacts/scalars.rds|
+sens12_delay_htn_all_change_M|scalar|Results: Intervention sensitivity; Discussion|reproduced|million|new|MO:dead; DSF|implementation_delay/htn_delay5; package; W|abs(change); direction checked (decrease)|tableS12|artifacts/scalars.rds|
+sens12_delay_sodium_all_change_M|scalar|Results: Intervention sensitivity; Discussion|reproduced|million|new|MO:dead; DSF|implementation_delay/sodium_delay5; package; W|abs(change); direction checked (decrease)|tableS12|artifacts/scalars.rds|
+sens12_delay_tfa_all_change_M|scalar|Results: Intervention sensitivity|reproduced|million|new|MO:dead; DSF|implementation_delay/tfa_delay5; package; W|abs(change), 2 decimals; direction checked (decrease)|tableS12|artifacts/scalars.rds|
+sens12_adh_all_max_M|scalar|Results: Intervention sensitivity|reproduced|million|new|MO:dead; DSF|statin_adherence, four limits; package; W|largest abs(change), 2 decimals; directions checked (lower limits decrease, upper increase)|tableS12|artifacts/scalars.rds|
+sens12_adh_statins_range_pct|scalar|Supplement: Intervention sensitivity analyses|reproduced|%|new|MO:dead; DSF|statin_adherence, four limits; statins alone; W|largest abs(change / reference)|tableS12|artifacts/scalars.rds|
+sens12_all_dd_range_M|scalar|Results: Intervention sensitivity|reproduced|million range|new|MO:dead; DSF|all intervention variants; package; W|lowest-highest deaths delayed (value = lowest)|tableS12|artifacts/scalars.rds|
+sens12_pct_bau_range|scalar|Results: Intervention sensitivity|reproduced|% range|new|MO:dead; DSF|all intervention variants; package; W|lowest-highest deaths delayed / BAU (value = lowest)|tableS12|artifacts/scalars.rds|
+sens12_hstroke_share_range|scalar|Supplement: Intervention sensitivity analyses|reproduced|% range|new|MO:dead; DSF|blood-pressure variants (A, B hypertension, C, D hypertension, E hypertension); package; W|hemorrhagic-stroke share of the change in deaths delayed, lowest-highest (value = lowest)|tableS12|artifacts/scalars.rds|
 htn_2040_vs_2050_gain_M|scalar|Discussion p2|preserved_pending|million|16.5|none|HTN target reached in 2040 vs 2050|difference between two HTN runs|none in report|artifacts/scalars.rds|HTN run with control_target_year = 2050
 tfa_india_ban_word|scalar|Discussion p3|preserved_pending|million (word)|four|none|India TFA ban counterfactual|not in outputs|none in report|artifacts/scalars.rds|TFA run without India's 2021 limit
 sodium_china_current_g|scalar|Discussion p3|reproduced|g/day|7.04|SOD:location,year,sodium_current|China, 2025 baseline|lookup, 2 decimals|out-policy-salt|artifacts/scalars.rds|
@@ -439,6 +468,8 @@ TS9_Assumptions|table|Table S9|static_content|-|-|MS|-|author-written|-|tables/T
 TS10_Calibration|table|Table S10|reproduced|%|-|CALP|manuscript countries; 2009-2019; deaths and prevalent cases|in-sample WAPE and aggregate bias, uncalibrated vs calibrated joint run, overall and by cause, sex and age band|calibration|tables/TS10_Calibration.csv; artifacts/tables_display.rds|
 TS10_Calibration_Detail|table|Supplement: companion to Table S10 (not displayed)|reproduced|count; %|-|CALP|every calibrated location (manuscript flag); 2009-2019|country x measure x cause x sex totals, WAPE and bias|calibration|tables/TS10_Calibration_Detail.csv|
 TS11_MortalityForecast|table|Table S11|reproduced|log RMSE; %|-|TRV; TRD:holdout_cells,base_forecast,meta; TRC; WSP|Global aggregate of the tps_inpt locations; holdout: fit 2000-2015, scored 2016-2019, single ages 20-95+; ASMR: observed 2019 vs reconciled 2050|holdout log-scale RMSE, reconciled / unreconciled base, by sex and series; % change in ASMR (WHO World Standard 2000-2025, 20-95+)|mortality-forecast|tables/TS11_MortalityForecast.csv; artifacts/tables_display.rds|
+TS12_SensitivityInterventions|table|Table S12|reproduced|million|-|MO:dead; MRM; DSF; DSE; DSA:dead; DSM|six intervention families (21 variants: the affected standalone intervention, hypertension + sodium for the overlap stress test, and the package) vs the production BAU; the three Table S8 trend alternatives (package) vs their own BAU; W; 4 causes; ages 20-95; 190 countries|BAU, intervention deaths, deaths delayed, reference deaths delayed, change (absolute and % of the reference), deaths delayed / BAU|tableS12|tables/TS12_SensitivityInterventions.csv; artifacts/tables_display.rds|
+TS12_Sensitivity_ByCause|table|Supplement: companion to Table S12 (not displayed)|reproduced|million|-|MO:dead; DSF|as Table S12 (intervention families), by cause|as Table S12|tableS12|tables/TS12_Sensitivity_ByCause.csv|
 Math_CF_ReductionFactors|table|Supplement: math (Step 9)|static_content|-|-|MS; MC (checked)|-|inline pipe table, checked against cf_reduction_per_control|-|tables/Math_CF_ReductionFactors.csv|
 Math_TFA_RR|table|Supplement: math (TFA)|static_content|-|-|MS; MC (checked)|-|inline pipe table, checked against rr_per_1percent|-|tables/Math_TFA_RR.csv|
 Math_Statin_RR|table|Supplement: math (statins)|static_content|-|-|MS; MC (checked)|-|inline pipe table, checked against rr_ir_* and rr_cf_*|-|tables/Math_Statin_RR.csv|
@@ -460,6 +491,7 @@ figS3_asmr_by_cause.png|figure|Figure S3|reproduced|per 100,000|-|BR:Nx,DIS.mx.t
 figS4a_asmr_index_vs_foresight.png|figure|Figure S4 (top)|reproduced|index|-|TRC:DIS.mx.t0; POP:Nx; MO:dead,pop; FORA:Year,Value; WSP|both sexes; Global forecast: 204 locations, 2000-2019 observed + 2020-2050 reconciled; BAU: 190 countries, 2019-2050; Foresight: Past + Reference|ASMR index, each series' own 2019 = 100|figS4|figures/figS4a_asmr_index_vs_foresight.png; artifacts/plot_data.rds|
 figS4b_deaths_vs_foresight.png|figure|Figure S4 (bottom)|reproduced|million|-|BR:Nx,DIS.mx.t0; MO:dead; FOR:Year,Value|2000-2018: model inputs (GBD 2023 rates x UN-WPP 2024 population, not simulated); 2019-2050: BAU; 190 countries; both sexes; 20+|deaths by cause vs Foresight Reference|valida-ihme-foresight2|figures/figS4b_deaths_vs_foresight.png; artifacts/plot_data.rds|
 figS5_deaths_vs_unwpp.png|figure|Figure S5|reproduced|million|-|BR:Nx,DIS.mx.t0,BG.mx.all; MO:all.mx; UND:deaths_unwpp|2000-2018: model inputs (not simulated); 2019-2050: BAU; by sex; ages 20+|all-cause deaths vs UN-WPP|output-mortality|figures/figS5_deaths_vs_unwpp.png; artifacts/plot_data.rds|
+figS7_tornado_sensitivity.png|figure|Figure S7|reproduced|million|-|MO:dead; DSF; DSE; DSA:dead; DSM|package (all four) rows of Table S12: 21 intervention variants vs the production BAU and 3 trend alternatives vs their own BAU; W|change in cumulative deaths delayed vs the reference; statin adherence limits paired by parameter|tableS12|figures/figS7_tornado_sensitivity.png; artifacts/plot_data.rds|
 figS6_calibration_fit.png|figure|Figure S6|reproduced|million|-|CALP|manuscript countries summed; 2009-2019; both sexes; ages 20-95+|annual GBD 2023 targets vs uncalibrated and calibrated joint runs, by cause and measure (in sample)|calibration|figures/figS6_calibration_fit.png; artifacts/plot_data.rds|
 "
 inventory <- fread(text = trimws(inv_txt), sep = "|", quote = "", header = TRUE, colClasses = "character",
@@ -471,7 +503,7 @@ check(all(inventory$status %in% c("reproduced", "fixed_external", "static_conten
 
 input_legend <- data.table(
   code = c("MO", "CG", "POP", "UND", "BR", "HBP", "SOD", "TFAS", "TFAD", "STA", "NCD", "FOR", "POW", "ETT", "MC", "LIT", "MS",
-           "CALS", "CALP", "CALF", "CALC", "BL", "TRC", "TRV", "TRD", "MRM", "FORA", "WSP", "DSA", "DSM"),
+           "CALS", "CALP", "CALF", "CALC", "BL", "TRC", "TRV", "TRD", "MRM", "FORA", "WSP", "DSA", "DSM", "DSF", "DSE"),
   path = c("output/out_model/model_output_part_<Country>.rds", "Country_groupings_extended.csv",
            "data/processed/UN2024/PopulationsSingleAge0050.rds", "data/processed/UN2024/DeathsSingleAge0050.rds",
            "data/processed/adjusted_searo_part<N>.rds (stage-5 calibrated historical rates)", "data/processed/BloodPressure/hbp_control_data.rds",
@@ -480,7 +512,7 @@ input_legend <- data.table(
            "data-raw/NCD-RisC/NCD-RisC_Lancet_2021_Hypertension_age_standardised_countries.csv",
            "data-raw/GBD/gbd2023_foresight_dx_<cause>20+.csv (GBD 2019 Foresight, per the file footer)",
            "data-raw/dt_sodium_powles_2013.csv", "ettehad_rr_bp_reduction_10mmHg.csv",
-           "code/7. model_100_multiplicative_func_new3_gbd23_noaroc.R (read as text)",
+           "output/out_model/model_run_manifest.rds, $params (resolved model_params_reference() of code/7.1_model_params.R used by the production run)",
            "published literature (hard-coded with citation)", "author-written manuscript content (hard-coded)",
            "output/calibration/calibration_settings.rds (stage 5: resolved settings, run id, input fingerprints)",
            "output/calibration/calibration_fit_panel.rds (stage 5: targets vs uncalibrated and calibrated joint runs)",
@@ -494,7 +526,9 @@ input_legend <- data.table(
            "data-raw/GBD/gbd2023_foresight_asr_<cause>20+.csv (GBD 2019 Foresight age-standardised rates, per the file footer)",
            "WHO World Standard Population 2000-2025 (Ahmad et al. 2001, GPE Discussion Paper 31, Table 4; hard-coded with citation)",
            "output/uncertainty/dsa/out_model_<block>/out_model/model_output_part_<Country>.rds (stage 8: lc, no_trends, ihme_foresight)",
-           "output/uncertainty/dsa/out_model_<block>/dsa_manifest.rds (stage 8: switches, baseline, calibration, input and code md5s, file md5s, validation)"),
+           "output/uncertainty/dsa/out_model_<block>/dsa_manifest.rds (stage 8: switches, baseline, calibration, input and code md5s, file md5s, validation)",
+           "output/uncertainty/dsa/<family>/family_manifest.rds, <variant>/variant_manifest.rds, <variant>/aggregates.rds, <variant>/out_model/*.rds (stage 8 intervention families, code/8.4-8.9)",
+           "output/uncertainty/dsa/engine_check/engine_check_manifest.rds (stage 8: reference equivalence of the engine used by the families)"),
   columns = c("scenario, intervention, location, cause, sex, age, year, well, sick, dead, pop, all.mx",
               "iso3, location_wb, Super_region", "location, year_id, age, Nx", "location, year, sex, age, deaths_unwpp",
               "location, year, sex, age, cause, Nx, DIS.mx.t0, BG.mx.all", "location, year, baseline_ctrl, control_scaled",
@@ -502,7 +536,7 @@ input_legend <- data.table(
               "location, year, sex, age, tfa_current", "location, year, statins_uptake, statins_current",
               "Country/Region/World, ISO, Sex, Year, proportions diagnosed/treated/controlled",
               "Scenario, Location, Sex, Age, Measure, Year, Cause of death or injury, Value",
-              "location, sodium_powles_2010", "Cause, SBP_Category, RR", "parameter constants", "-", "-",
+              "location, sodium_powles_2010", "Cause, SBP_Category, RR", "hypertension, sodium, tfa, statins, guards (resolved values)", "-", "-",
               "run_id, completed, config, locations_calibrated, inputs, checks",
               "measure, location, sex, cause, age_group, year, observed, uncalibrated, calibrated, seed_year",
               "location, sex, cause, age_group, ir_mult, cf_mult, bounds, id/sel/joint scores, selection_change, joint_change",
@@ -514,7 +548,9 @@ input_legend <- data.table(
               "Scenario, Location, Sex, Age, Measure, Year, Cause of death or injury, Value",
               "five-year percentages, 20-24 to 100+",
               "as MO",
-              "status, switches, trend_config, calibration_run_id, baseline, runner_md5, input_files, trend_files, code_files, files (md5), validation, invariant"))
+              "status, switches, trend_config, calibration_run_id, baseline, runner_md5, input_files, trend_files, code_files, files (md5), validation, invariant",
+              "family_manifest (status, variant_ids); variant_manifest (status, params, diff, setting, reference/alternative value, production, engine, code_files, input_files, files md5, aggregates md5, validation); aggregates (location, scenario, cause, sex, age_group, year, dead)",
+              "status, code_md5, production, reference_fingerprint, comparison (country, result), fingerprints"))
 
 knitr::kable(input_legend, caption = "Input codes used in the inventory")
 knitr::kable(inventory[, .N, by = .(type, status)], caption = "Inventory counts by type and status")
@@ -541,7 +577,6 @@ in_files <- list(
   FOR  = rp("data-raw", "GBD", sprintf("gbd2023_foresight_dx_%s20+.csv", names(cause_map))),
   POW  = rp("data-raw", "dt_sodium_powles_2013.csv"),
   ETT  = rp("ettehad_rr_bp_reduction_10mmHg.csv"),
-  MC   = rp("code", "7. model_100_multiplicative_func_new3_gbd23_noaroc.R"),
   BL   = rp("code", "6. build_baseline.R"),
   CALS = rp("output", "calibration", "calibration_settings.rds"),
   CALP = rp("output", "calibration", "calibration_fit_panel.rds"),
@@ -556,27 +591,29 @@ need_files(unlist(in_files))
 in_files$BR <- sort(list.files(rp("data", "processed"), pattern = "^adjusted_searo_part[0-9]+\\.rds$", full.names = TRUE))
 check(length(in_files$BR) > 0, "no data/processed/adjusted_searo_part*.rds files")
 
-# ---- Model parameters, read from the stage-7 script as text (never sourced) ----
-mc_txt <- readLines(in_files$MC, warn = FALSE)
-mc_num <- function(pattern) {
-  hit <- regmatches(mc_txt, regexpr(pattern, mc_txt, perl = TRUE))
-  check(length(hit) >= 1, paste("model-code constant not found:", pattern))
-  as.numeric(sub(pattern, "\\1", hit[length(hit)], perl = TRUE))
-}
+# ---- Model parameters: the resolved reference parameters of the production run ----
+# The stage-7 runner no longer holds constants: every scientific setting is defined once in
+# code/7.1_model_params.R (model_params_reference()) and the master saves the resolved list used by the run
+# in output/out_model/model_run_manifest.rds ($params). Those executed values are read here (code MC).
+MP <- readRDS(in_files$MRM)$params
+check(is.list(MP) && identical(MP$meta$config, "reference"), "model_run_manifest.rds: no resolved reference parameters ($params)")
 mp <- list(
-  target_control         = mc_num("^target_control\\s*<-\\s*([0-9.]+)"),
-  control_start_year     = mc_num("^control_start_year\\s*<-\\s*([0-9]+)"),
-  control_target_year    = mc_num("^control_target_year\\s*<-\\s*([0-9]+)"),
-  salteff                = mc_num("^salteff\\s*<-\\s*([0-9.]+)"),
-  saltyear1              = mc_num("^saltyear1\\s*<-\\s*([0-9]+)"),
-  saltyear2              = mc_num("^saltyear2\\s*<-\\s*([0-9]+)"),
-  tfa_target_tfa         = mc_num("^tfa_target_tfa\\s*<-\\s*([0-9.]+)"),
-  tfa_policy_start_year  = mc_num("^tfa_policy_start_year\\s*<-\\s*([0-9]+)"),
-  statin_target_coverage = mc_num("^statin_target_coverage\\s*<-\\s*([0-9.]+)"),
-  statin_start_year      = mc_num("^statin_start_year\\s*<-\\s*([0-9]+)"),
-  statin_target_year     = mc_num("^statin_target_year\\s*<-\\s*([0-9]+)"),
-  adherence_ir           = mc_num("^adherence_ir\\s*<-\\s*([0-9.]+)"),
-  adherence_cf           = mc_num("^adherence_cf\\s*<-\\s*([0-9.]+)"))
+  target_control         = MP$hypertension$target_control,
+  control_start_year     = MP$hypertension$start_year,
+  control_target_year    = MP$hypertension$target_year,
+  salteff                = MP$sodium$reduction,
+  saltyear1              = MP$sodium$start_year,
+  saltyear2              = MP$sodium$target_year,
+  tfa_target_tfa         = MP$tfa$target,
+  tfa_policy_start_year  = MP$tfa$start_year,
+  statin_target_coverage = MP$statins$target_coverage,
+  statin_start_year      = MP$statins$start_year,
+  statin_target_year     = MP$statins$target_year,
+  adherence_ir           = MP$statins$adherence_primary,
+  adherence_cf           = MP$statins$adherence_secondary)
+check(all(vapply(mp, function(x) is.numeric(x) && length(x) == 1L && is.finite(x), TRUE)), "model parameters: missing or non-numeric values")
+check(identical(c(mp$adherence_ir, mp$adherence_cf), c(0.575, 0.644)),
+      "model parameters: statin adherence is not the corrected reference (primary 0.575, secondary 0.644)")
 check(yr_impl_start == min(mp$control_start_year, mp$saltyear1, mp$statin_start_year, mp$tfa_policy_start_year),
       "yr_impl_start differs from the earliest intervention start year in the model code")
 
@@ -604,6 +641,11 @@ read_model_file <- function(f, acc = TRUE, shared_pop = TRUE) {
   check(setequal(unique(x$sex), c("Female", "Male")), paste(loc, ": unexpected sexes"))
   check(min(x$age) == 20 && max(x$age) == 95, paste(loc, ": ages are not 20-95"))
   check(min(x$year) <= yr_model_start && max(x$year) == yr_end, paste(loc, ": years do not cover", yr_model_start, "-", yr_end))
+  # Deaths of every simulated scenario over W by cause (including the unreported BP + Salt combinations):
+  # the reference comparators of Table S12 (section 19b).
+  sd <- x[year %in% win_cum, .(dead = sum(dead[is.finite(dead)]),
+                               n_nonfinite = sum(!(is.finite(well) & is.finite(sick) & is.finite(dead) & is.finite(pop) & is.finite(all.mx)))),
+          by = .(scenario, cause)][, location := loc]
   x <- x[intervention %in% names(int_raw) & year >= yr_model_start]
   x[, int := unname(int_raw[intervention])]
   # Rows with non-finite states are dropped. Known case: Antigua and Barbuda, BP-only, one male cohort from
@@ -638,6 +680,7 @@ read_model_file <- function(f, acc = TRUE, shared_pop = TRUE) {
     D   = y[, .(dd = sum(dd)), by = .(int, cause, sex, age_group, year)][, location := loc],
     PJ  = merge(x[int != "BAU" & year %in% win_cum, .(proj_direct = sum(dead)), by = int], miss, by = "int")[, location := loc],
     AC  = x[int == "BAU" & cause == "ihd", .(all_mx = sum(all.mx), pop = sum(pop)), by = .(sex, year)][, location := loc],
+    SD  = sd,
     LOG = data.table(location = loc, rows = n_rows, dropped_rows = n_bad, dropped_in = bad_int, duplicated_strata = 0L,
                      cause_copy_deviation = rep_dev, pop_spread = sp[, (max(pop) - min(pop)) / mean(pop)],
                      allmx_spread = sp[, (max(allmx) - min(allmx)) / mean(allmx)], strata_without_effect = sum(miss$n),
@@ -658,6 +701,7 @@ B      <- rbindlist(lapply(mo, `[[`, "B"))
 D      <- rbindlist(lapply(mo, `[[`, "D"))
 PJ     <- rbindlist(lapply(mo, `[[`, "PJ"))
 AC     <- rbindlist(lapply(mo, `[[`, "AC"))
+SD     <- rbindlist(lapply(mo, `[[`, "SD"))
 mo_log <- rbindlist(lapply(mo, `[[`, "LOG"))
 rm(mo); invisible(gc())
 
@@ -1577,7 +1621,9 @@ for (i in seq_len(nrow(s8_dsa))) {
   # Same calibration, runner, base-case run, inputs, countries and window as the main results
   check(identical(M$calibration_run_id, CALS$run_id) && identical(M$baseline$calibration_run_id, CALS$run_id),
         sprintf("Table S8: '%s' used calibration %s, not %s", b, M$calibration_run_id, CALS$run_id))
-  check(identical(M$runner_md5, MRM$runner_md5), sprintf("Table S8: '%s' used a different stage-7 runner from the base case", b))
+  check(identical(M$runner_md5, MRM$runner_md5) && identical(M$engine_md5, MRM$engine_md5) && identical(M$params_md5, MRM$params_md5) &&
+          identical(M$params_fingerprint, MRM$params_fingerprint),
+        sprintf("Table S8: '%s' used a different stage-7 runner, engine, parameter file or reference parameters from the base case", b))
   check(identical(M$production$run_id, MRM$run_id) && isTRUE(M$production$same_runner) && length(M$production$inputs_newer) == 0,
         sprintf("Table S8: '%s' was not run against the base-case run %s with unchanged inputs", b, MRM$run_id))
   check(md5_now(M$input_files) && md5_now(M$trend_files), sprintf("Table S8: inputs or trend files changed after stage-8 run '%s'", b))
@@ -1680,6 +1726,292 @@ set_sc("sens_lc_pop_spread_pct", 100 * max(s8_log$lc$pop_spread), formatC(100 * 
 knitr::kable(s8_prov, caption = "Stage-8 sensitivity runs read for Table S8 (provenance checked above)")
 knitr::kable(ts8[, .(block, int, bau_M = round(bau / 1e6, 2), dd_M = round(dd / 1e6, 2), pct = round(100 * pct, 2))],
              caption = sprintf("Table S8 values, %d-%d (unrounded values are in the CSV)", min(win_cum), max(win_cum)))
+```
+
+# 19b. Table S12 and Figure S7: intervention sensitivity families and the tornado
+
+Six stage-8 intervention families (`code/8.4`–`8.9`, `dev/sensitivity_families_implementation.md`), each variant
+run for all countries against the production BAU. Only the scenarios a variant changes were simulated; the
+production run supplies BAU and the reference values. That is valid only because the engine check showed that
+the engine the families used reproduces every production file with the reference parameters, so each variant is
+accepted here only after its manifest, files, aggregates, engine check and production run are verified. Deaths
+delayed = production BAU − variant deaths, summed over W, the 190 countries, both sexes, ages 20–95+ and the four
+causes; reference = production BAU − production deaths of the same scenario; change = variant − reference. The
+three mortality-trend alternatives of Table S8 are added for the package (each against its own BAU).
+
+```{r tableS12}
+s12_root <- rp("output", "uncertainty", "dsa")
+s12_fam <- data.table(
+  family = c("sbp_target", "scaleup_shape", "shared_pathway", "partial_achievement", "implementation_delay", "statin_adherence"),
+  code   = c("A", "B", "C", "D", "E", "F"),
+  label  = c("Achieved SBP <130 mmHg", "Nonlinear scale-up", "Shared sodium–treatment pathway (stress test)",
+             "Partial achievement (50%)", "Five-year implementation delay", "Statin adherence (95% CI limits)"),
+  n_variants = c(1L, 6L, 2L, 5L, 3L, 4L))
+s12_scen_int <- c(bp_only = "HTN", sodium_only = "Sodium", tfa_only = "TFA", statins_only = "Statins", bp_sodium = "HTN + Sodium", all_four = "All")
+s12_int_label <- c(int_label, "HTN + Sodium" = "Hypertension Control + Sodium Reduction")
+# Short row labels for the table and figure (author-written display text; every variant must have one).
+s12_short <- c(
+  "sbp_target/sbp120_nodiab" = "Newly controlled without diabetes reach 120–129 mmHg",
+  "scaleup_shape/htn_backloaded" = "Hypertension control: back-loaded (x²)", "scaleup_shape/htn_s_shaped" = "Hypertension control: S-shaped",
+  "scaleup_shape/sodium_backloaded" = "Sodium: back-loaded (x²)", "scaleup_shape/sodium_s_shaped" = "Sodium: S-shaped",
+  "scaleup_shape/statins_backloaded" = "Statins: back-loaded (x²)", "scaleup_shape/statins_s_shaped" = "Statins: S-shaped",
+  "shared_pathway/overlap50" = "50% attenuation among the newly controlled", "shared_pathway/overlap100" = "100% attenuation among the newly controlled",
+  "partial_achievement/htn_half" = "Hypertension control at 50%", "partial_achievement/sodium_half" = "Sodium at 50%",
+  "partial_achievement/tfa_half" = "TFA at 50%", "partial_achievement/statins_half" = "Statins at 50%",
+  "partial_achievement/all_half" = "All four at 50% (package scenario)",
+  "implementation_delay/htn_delay5" = "Hypertension control target 2040 → 2045", "implementation_delay/sodium_delay5" = "Sodium target 2030 → 2035",
+  "implementation_delay/tfa_delay5" = "TFA policy 2028 → 2033",
+  "statin_adherence/primary_lower" = "Primary prevention, lower limit", "statin_adherence/primary_upper" = "Primary prevention, upper limit",
+  "statin_adherence/secondary_lower" = "Secondary prevention, lower limit", "statin_adherence/secondary_upper" = "Secondary prevention, upper limit",
+  "trend/no_trends" = "No secular trends", "trend/lc" = "Independent Lee–Carter trends", "trend/ihme_foresight" = "GBD Foresight case-fatality trend")
+model_code_files <- c(runner = "7. model_100_multiplicative_func_new3_gbd23_noaroc.R", engine = "7.0_model_engine.R", params = "7.1_model_params.R")
+
+# ---- Engine check: the families' engine reproduces every production file with the reference parameters ----
+ec_file <- file.path(s12_root, "engine_check", "engine_check_manifest.rds")
+check(file.exists(ec_file), "Table S12: no engine check in output/uncertainty/dsa/engine_check/; run: Rscript \"code/0. master.R\" 8 \"--dsa=engine_check\"")
+EC <- readRDS(ec_file); ec_md5 <- unname(tools::md5sum(ec_file))
+check(identical(EC$status, "complete") && !isTRUE(EC$pilot) && identical(EC$production$run_id, MRM$run_id) &&
+        identical(EC$reference_fingerprint, MRM$params_fingerprint) && setequal(EC$comparison$country, locs) &&
+        EC$n_identical_files + EC$n_identical_content == length(locs) && all(EC$checks$passed) &&
+        identical(unname(EC$code_md5[["runner"]]), MRM$runner_md5),
+      "Table S12: the engine check is not a complete reproduction of the production run")
+check(sum(mo_log$dropped_rows) == 0 && sum(SD$n_nonfinite) == 0, "Table S12: production rows with non-finite states (scenario totals would not reconcile)")
+
+bau_w  <- B[year %in% win_cum, .(location, cause, sex, age_group, year, bau)]
+ref_sd <- SD[location %in% locs, .(ref_deaths = sum(dead)), by = .(scenario, cause)]
+check(isTRUE(all.equal(ref_sd[scenario == "baseline"][order(cause), ref_deaths], bau_w[, .(b = sum(bau)), keyby = cause]$b, tolerance = 1e-12)),
+      "Table S12: production BAU deaths by scenario and by stratum disagree")
+md5_ok <- function(t) all(file.exists(t$path)) && identical(unname(tools::md5sum(t$path)), t$md5)
+
+s12_c <- list(); s12_v <- list(); s12_prov <- list(); s12_params <- list()
+for (i in seq_len(nrow(s12_fam))) {
+  fam <- s12_fam[i]; fdir <- file.path(s12_root, fam$family)
+  fmf <- file.path(fdir, "family_manifest.rds")
+  check(file.exists(fmf), sprintf("Table S12: no output for family '%s'; run from the repository root: Rscript -e \"source('code/%s')\"",
+                                  fam$family, grep(fam$family, list.files(rp("code"), pattern = "^8\\.[4-9]_"), value = TRUE)[1]))
+  FM <- readRDS(fmf)
+  check(identical(FM$status, "complete") && !isTRUE(FM$pilot) && identical(FM$production$run_id, MRM$run_id) &&
+          length(FM$variant_ids) == fam$n_variants && all(FM$variants$status == "complete") && all(FM$variants$consistent),
+        sprintf("Table S12: family '%s' is not complete and consistent (status %s)", fam$family, FM$status))
+  for (id in FM$variant_ids) {
+    key <- paste(fam$family, id, sep = "/"); vdir <- file.path(fdir, id)
+    VM <- readRDS(file.path(vdir, "variant_manifest.rds"))
+    cm <- VM$code_files[match(model_code_files, basename(path)), md5]
+    chk <- c(
+      status     = identical(VM$status, "complete") && !isTRUE(VM$pilot) && all(VM$validation$checks$passed),
+      production = identical(VM$production$run_id, MRM$run_id) && identical(VM$reference_fingerprint, MRM$params_fingerprint) &&
+        identical(VM$calibration_run_id, CALS$run_id),
+      baseline   = identical(VM$baseline$trend_method, MRM$baseline$trend_method) && identical(VM$baseline$cf_share, MRM$baseline$cf_share) &&
+        identical(sub("^.*-", "", VM$baseline$baseline_id), sub("^.*-", "", MRM$baseline$baseline_id)),
+      engine     = identical(VM$engine$how, "engine check") && identical(VM$engine$record$md5, ec_md5) &&
+        identical(cm, unname(EC$code_md5[names(model_code_files)])),
+      scope      = setequal(VM$countries, locs) && identical(as.integer(VM$reporting_window), win_cum) && "all_four" %in% VM$scenarios_run,
+      inputs     = md5_ok(VM$input_files) && md5_ok(VM$trend_files),
+      files      = all(VM$files$written_this_run) && setequal(sub("^model_output_part_(.+)\\.rds$", "\\1", VM$files$file), locs) &&
+        identical(unname(tools::md5sum(file.path(vdir, "out_model", VM$files$file))), VM$files$md5),
+      aggregates = identical(unname(tools::md5sum(file.path(vdir, "aggregates.rds"))), VM$aggregates$md5),
+      label      = !is.na(s12_short[key]))
+    check(all(chk), sprintf("Table S12: variant '%s' failed: %s", key, paste(names(chk)[!chk], collapse = ", ")))
+    AG <- readRDS(file.path(vdir, "aggregates.rds"))
+    for (s in VM$scenarios_run) {
+      x <- merge(AG[scenario == s & year %in% win_cum, .(location, cause, sex, age_group, year, dead)], bau_w,
+                 by = c("location", "cause", "sex", "age_group", "year"), all = TRUE)
+      check(!anyNA(x$dead) && !anyNA(x$bau) && nrow(x) == nrow(bau_w), sprintf("Table S12: '%s' %s strata do not match the BAU strata", key, s))
+      s12_c[[length(s12_c) + 1L]] <- merge(x[, .(bau = sum(bau), deaths = sum(dead)), by = cause], ref_sd[scenario == s, .(cause, ref_deaths)],
+                                           by = "cause")[, `:=`(family = fam$family, variant = id, scenario = s)]
+    }
+    s12_params[[key]] <- VM$params
+    s12_v[[key]] <- data.table(family = fam$family, code = fam$code, family_label = fam$label, variant = id, type = VM$type,
+                               setting = VM$setting, short = s12_short[[key]], reference_value = VM$reference_value,
+                               alternative_value = VM$alternative_value)
+    s12_prov[[key]] <- data.table(family = fam$family, variant = id, run_id = VM$run_id, completed = VM$completed, minutes = round(VM$minutes, 1),
+                                  scenarios = paste(VM$scenarios_run, collapse = ", "), changes = paste(sprintf("%s: %s -> %s", VM$diff$parameter,
+                                    VM$diff$value_reference, VM$diff$value_alternative), collapse = "; "), checks = nrow(VM$validation$checks))
+    rm(AG); invisible(gc())
+  }
+}
+S12c <- rbindlist(s12_c)
+S12c[, `:=`(dd = bau - deaths, dd_ref = bau - ref_deaths)][, change := dd - dd_ref]
+S12 <- S12c[, .(bau = sum(bau), deaths = sum(deaths), ref_deaths = sum(ref_deaths)), by = .(family, variant, scenario)]
+S12[, `:=`(dd = bau - deaths, dd_ref = bau - ref_deaths)][, `:=`(change = dd - dd_ref, change_pct = (dd - dd_ref) / dd_ref, pct_bau = dd / bau,
+                                                                  int = s12_scen_int[scenario])]
+S12 <- merge(S12, rbindlist(s12_v), by = c("family", "variant"), sort = FALSE)
+# Reference values = the main results (Table 2), computed here from the same production files by scenario totals
+ref_chk <- S12[int %in% int_table, .(dd_ref = unique(dd_ref)), by = int][s_int[, .(int, dd)], on = "int", nomatch = NULL]
+check(nrow(ref_chk) > 0 && ref_chk[, max(abs(dd_ref - dd) / dd)] < 1e-9 && S12[, uniqueN(bau)] == 1L && abs(S12$bau[1] - g(s_int, "bau", int = "All")) < 1e-3,
+      "Table S12: reference deaths delayed or BAU differ from the main results")
+# Mortality-trend alternatives of Table S8 (package only; each against its own BAU)
+s12_tr <- ts8[block != "base" & int == "All", .(family = "trend", variant = block, scenario = "all_four", bau, deaths = proj, dd,
+                                                dd_ref = g(ts8, "dd", block = "base", int = "All"), int = "All")]
+s12_tr[, `:=`(ref_deaths = NA_real_, change = dd - dd_ref, change_pct = (dd - dd_ref) / dd_ref, pct_bau = dd / bau, code = "T",
+              family_label = "Mortality-trend alternatives (Table S8)", type = "trend assumptions (own BAU)",
+              setting = s8_lab[variant], short = s12_short[paste0("trend/", variant)], reference_value = s8_lab[["base"]],
+              alternative_value = s8_lab[variant])]
+check(!anyNA(s12_tr$short), "Table S12: trend rows without labels")
+S12all <- rbind(S12, s12_tr, use.names = TRUE)
+int_order <- c("HTN", "Sodium", "TFA", "Statins", "HTN + Sodium", "All")
+S12all[, ord := match(code, c(s12_fam$code, "T")) * 1e4 + match(paste(family, variant), unique(paste(family, variant))) * 10 + match(int, int_order)]
+setorder(S12all, ord)
+check(S12all[, max(abs(bau - deaths - dd) / bau)] < 1e-12 && S12all[, max(abs(change - (dd - dd_ref)))] < 1e-6 &&
+        S12all[, max(abs(pct_bau - dd / bau))] < 1e-12, "Table S12: a row breaks DD = BAU - deaths or change = DD - reference DD")
+
+ts12_csv <- S12all[, .(Family = paste0(code, ". ", family_label), Type = type, Variant = paste(family, variant, sep = "/"), Setting = short,
+                       `Setting (full)` = setting, Intervention = s12_int_label[int], `Reference value` = reference_value,
+                       `Alternative value` = alternative_value, `Baseline Deaths (M)` = bau / 1e6, `Intervention Deaths (M)` = deaths / 1e6,
+                       `Deaths Delayed (M)` = dd / 1e6, `Reference Deaths Delayed (M)` = dd_ref / 1e6,
+                       `Change in Deaths Delayed (M)` = change / 1e6, `Change in Deaths Delayed (%)` = change_pct,
+                       `Deaths Delayed (% of BAU)` = pct_bau)]
+fmt_sgn <- function(x, d) ifelse(is.na(x), "—", paste0(ifelse(round(x, d) > 0, "+", ifelse(round(x, d) < 0, "−", "")),
+                                                       formatC(abs(x), format = "f", digits = d, big.mark = ",")))
+pretty_lab <- function(x) gsub(" - ", " − ", gsub("([0-9])-([0-9])", "\\1–\\2", gsub("x\\^3", "x³", gsub("x\\^2", "x²", x))))
+ts12_disp <- data.frame(
+  Family = esc_md(blank_repeats(ts12_csv$Family)),
+  Setting = ifelse(duplicated(ts12_csv$Variant), "", esc_md(ts12_csv$Setting)),
+  Intervention = c(HTN = "Hypertension", Sodium = "Sodium", TFA = "TFA", Statins = "Statins", "HTN + Sodium" = "Hypertension + sodium",
+                   All = "All four (package)")[S12all$int],
+  "Reference → alternative" = ifelse(duplicated(ts12_csv$Variant), "",
+                                     esc_md(pretty_lab(paste(ts12_csv$`Reference value`, "→", ts12_csv$`Alternative value`)))),
+  "BAU deaths" = fmt_num(ts12_csv$`Baseline Deaths (M)`, 1), "Intervention deaths" = fmt_num(ts12_csv$`Intervention Deaths (M)`, 1),
+  "Deaths delayed" = fmt_num(ts12_csv$`Deaths Delayed (M)`, 2), "Change (M)" = fmt_sgn(ts12_csv$`Change in Deaths Delayed (M)`, 2),
+  "Change (%)" = fmt_sgn(100 * ts12_csv$`Change in Deaths Delayed (%)`, 1), "% of BAU" = fmt_num(100 * ts12_csv$`Deaths Delayed (% of BAU)`, 1),
+  check.names = FALSE)
+add_table("TS12_SensitivityInterventions", ts12_csv, ts12_disp, "reproduced", bold = which(S12all$int == "All"),
+          numfmt = c(`Baseline Deaths (M)` = "0.0", `Intervention Deaths (M)` = "0.0", `Deaths Delayed (M)` = "0.00",
+                     `Reference Deaths Delayed (M)` = "0.00", `Change in Deaths Delayed (M)` = "0.00",
+                     `Change in Deaths Delayed (%)` = "0.0%", `Deaths Delayed (% of BAU)` = "0.0%"))
+# Machine-readable companion by cause (not displayed): the cause rows sum to the rows of Table S12.
+ts12c_csv <- merge(S12c, rbindlist(s12_v)[, .(family, variant, short)], by = c("family", "variant"), sort = FALSE)[
+  , .(Variant = paste(family, variant, sep = "/"), Setting = short, Intervention = s12_int_label[s12_scen_int[scenario]], Cause = cause_map[cause],
+      `Baseline Deaths (M)` = bau / 1e6, `Intervention Deaths (M)` = deaths / 1e6, `Deaths Delayed (M)` = dd / 1e6,
+      `Reference Deaths Delayed (M)` = dd_ref / 1e6, `Change in Deaths Delayed (M)` = change / 1e6)]
+add_table("TS12_Sensitivity_ByCause", ts12c_csv, ts12c_csv[, lapply(.SD, function(v) if (is.numeric(v)) fmt_num(v, 3) else v)], "reproduced")
+check(isTRUE(all.equal(S12c[, .(d = sum(dd)), keyby = .(family, variant, scenario)]$d, S12[order(family, variant, scenario), dd], tolerance = 1e-12)),
+      "Table S12: cause rows do not sum to the all-cause rows")
+
+# ---- Figure S7: tornado of the change in the package's deaths delayed ----
+tor <- S12all[int == "All"]
+tor[, group := fcase(family == "statin_adherence", "Statin adherence\n(parameter limits)", family == "trend",
+                     "Mortality-trend\nalternatives\n(own BAU)", default = "Implementation and\nstructural scenarios")]
+tor[, group := factor(group, c("Statin adherence\n(parameter limits)", "Implementation and\nstructural scenarios", "Mortality-trend\nalternatives\n(own BAU)"))]
+# Paired rows for the adherence limits (one parameter per row); one row per alternative elsewhere.
+tor[, row := fifelse(family == "statin_adherence",
+                     paste0("F. ", fifelse(grepl("^primary", variant), "Primary-prevention adherence", "Secondary-prevention adherence")),
+                     paste0(code, ". ", short))]
+tor[, bar_lab := fifelse(family == "statin_adherence", sprintf("%s (%s)", alternative_value, fmt_sgn(change / 1e6, 2)), fmt_sgn(change / 1e6, 2))]
+tor[, row_max := max(abs(change)), by = row]
+setorder(tor, group, code, -row_max)
+tor[, row := factor(row, rev(unique(row)))]
+tor[, direction := factor(ifelse(change >= 0, "More deaths delayed than the reference", "Fewer deaths delayed than the reference"),
+                          c("Fewer deaths delayed than the reference", "More deaths delayed than the reference"))]
+xr <- max(abs(tor$change / 1e6)) * 1.45
+p_s7 <- ggplot(tor, aes(x = change / 1e6, y = row, fill = direction)) +
+  geom_col(width = 0.62, position = "identity") +
+  geom_vline(xintercept = 0, linewidth = 0.4) +
+  geom_text(aes(label = bar_lab, hjust = ifelse(change < 0, 1.05, -0.05)), size = 2.7) +
+  facet_grid(group ~ ., scales = "free_y", space = "free_y", switch = "y") +
+  scale_x_continuous(limits = c(-xr, xr), labels = function(x) fmt_sgn(x, 1)) +
+  scale_fill_manual(values = c("Fewer deaths delayed than the reference" = "#C8553D", "More deaths delayed than the reference" = "#2E6F9E")) +
+  labs(x = sprintf("Change in cumulative deaths delayed by the four-intervention package, %d–%d (millions)\nReference: %s million; trend alternatives vs their own BAU",
+                   min(win_cum), max(win_cum), fmt_num(g(s_int, "dd", int = "All") / 1e6, 1)), y = NULL, fill = NULL) +
+  theme_minimal(base_size = 9) +
+  theme(strip.placement = "outside", strip.text.y.left = element_text(angle = 0, face = "bold", hjust = 1), legend.position = "bottom",
+        panel.grid.minor = element_blank(), panel.grid.major.y = element_blank(), panel.border = element_rect(fill = NA, colour = "grey80"))
+save_fig(p_s7, "figS7_tornado_sensitivity.png", width = 10, height = 7.5, dpi = 200)
+PD$figS7 <- tor[, .(group, row, family, variant, alternative_value, change, dd, dd_ref, bau)]
+check(isTRUE(all.equal(tor[order(family, variant), change], S12all[int == "All"][order(family, variant), change], tolerance = 0)) &&
+        nrow(tor) == sum(s12_fam$n_variants) + nrow(s12_tr), "Figure S7: data differ from the Table S12 package rows")
+
+# ---- Scalars: Methods and Supplement text (settings read from the executed manifests) ----
+fmt_pct1 <- function(p) paste0(fmt_num(100 * p, 1), "%")
+adh_of <- function(id, f) s12_params[[paste0("statin_adherence/", id)]]$statins[[f]]
+set_sc("sens12_n_variants", nrow(S12[, .N, by = .(family, variant)]), as.character(nrow(S12[, .N, by = .(family, variant)])))
+set_sc("sens12_ref_adh_primary", 100 * mp$adherence_ir, fmt_pct1(mp$adherence_ir))
+set_sc("sens12_ref_adh_secondary", 100 * mp$adherence_cf, fmt_pct1(mp$adherence_cf))
+set_sc("sens12_adh_primary_ci", 100 * adh_of("primary_lower", "adherence_primary"),
+       sprintf("%s–%s", fmt_pct1(adh_of("primary_lower", "adherence_primary")), fmt_pct1(adh_of("primary_upper", "adherence_primary"))))
+set_sc("sens12_adh_secondary_ci", 100 * adh_of("secondary_lower", "adherence_secondary"),
+       sprintf("%s–%s", fmt_pct1(adh_of("secondary_lower", "adherence_secondary")), fmt_pct1(adh_of("secondary_upper", "adherence_secondary"))))
+check(adh_of("primary_lower", "adherence_secondary") == mp$adherence_cf && adh_of("secondary_lower", "adherence_primary") == mp$adherence_ir,
+      "Table S12: adherence variants do not keep the other adherence at the reference")
+
+# ---- Scalars: Results, Discussion and Supplement text ----
+# The text states directions in words ("increased", "reduced"); each is checked here so a rerun cannot silently
+# contradict it. Magnitudes are absolute values; % = change / reference deaths delayed of the same intervention.
+pk <- S12[scenario == "all_four"]
+pv <- function(f, v, col = "change", s = "all_four") g(S12, col, family = f, variant = v, scenario = s)
+scAbsM <- function(key, x, d = 1) set_sc(key, abs(x) / 1e6, fmt_num(abs(x) / 1e6, d))
+scAbsP <- function(key, p, d = 1) set_sc(key, 100 * abs(p), fmt_num(100 * abs(p), d))
+dir_chk <- function(x, sign, what) check(all(sign * x > 0), paste("Results text:", what, "no longer has the stated direction; revise the text"))
+# A. achieved SBP: more deaths delayed (package and hypertension alone)
+dir_chk(c(pv("sbp_target", "sbp120_nodiab"), pv("sbp_target", "sbp120_nodiab", s = "bp_only")), +1, "achieved SBP <130 mmHg")
+scAbsM("sens12_sbp_all_change_M", pv("sbp_target", "sbp120_nodiab"), 1)
+scAbsP("sens12_sbp_all_change_pct", pv("sbp_target", "sbp120_nodiab", "change_pct"), 1)
+scAbsM("sens12_sbp_htn_change_M", pv("sbp_target", "sbp120_nodiab", s = "bp_only"), 1)
+scAbsP("sens12_sbp_htn_change_pct", pv("sbp_target", "sbp120_nodiab", "change_pct", "bp_only"), 1)
+# B. nonlinear scale-up. Back-loaded (x^2) gives less cumulative scale-up than linear: fewer deaths delayed.
+# S-shaped (3x^2 - 2x^3) gives exactly the same cumulative scale-up as linear with the inclusive-year fraction
+# x_k = k/N (sum over k = 1..N of 3x^2 - 2x^3 = sum of x = (N + 1)/2), shifted to later years, when more people
+# are at risk; its change can take either sign, so the text gives only its largest absolute size.
+sh <- pk[family == "scaleup_shape"]
+shb <- sh[grepl("backloaded$", variant)]; shs <- sh[grepl("s_shaped$", variant)]
+check(nrow(shb) == 3L && nrow(shs) == 3L, "Table S12: expected three back-loaded and three S-shaped variants")
+for (N in unique(c(MP$hypertension$target_year - MP$hypertension$start_year, MP$sodium$target_year - MP$sodium$start_year,
+                   MP$statins$target_year - MP$statins$start_year) + 1L)) {
+  x <- seq_len(N) / N
+  check(abs(sum(3 * x^2 - 2 * x^3) - sum(x)) < 1e-9 && sum(x^2) < sum(x), "Supplement text: S-shaped and linear cumulative scale-up no longer equal")
+}
+dir_chk(shb$change, -1, "back-loaded scale-up")
+set_sc("sens12_shape_back_all_range_M", min(abs(shb$change)) / 1e6,
+       sprintf("%s–%s", fmt_num(min(abs(shb$change)) / 1e6, 1), fmt_num(max(abs(shb$change)) / 1e6, 1)),
+       note = paste(sprintf("%s %.3fM", shb$variant, shb$change / 1e6), collapse = "; "))
+set_sc("sens12_shape_s_all_max_M", max(abs(shs$change)) / 1e6, fmt_num(max(abs(shs$change)) / 1e6, 2),
+       note = paste(sprintf("%s %.4fM", shs$variant, shs$change / 1e6), collapse = "; "))
+scAbsM("sens12_shape_htn_back_all_change_M", pv("scaleup_shape", "htn_backloaded"), 1)
+# C. overlap stress test: fewer deaths delayed
+dir_chk(c(pv("shared_pathway", "overlap50"), pv("shared_pathway", "overlap100")), -1, "overlap stress test")
+scAbsM("sens12_overlap50_all_change_M", pv("shared_pathway", "overlap50"), 1)
+scAbsM("sens12_overlap100_all_change_M", pv("shared_pathway", "overlap100"), 1)
+scAbsP("sens12_overlap100_all_change_pct", pv("shared_pathway", "overlap100", "change_pct"), 1)
+# D. 50% achievement: fewer deaths delayed
+dir_chk(pk[family == "partial_achievement", change], -1, "50% achievement")
+scM("sens12_half_all_dd_M", pv("partial_achievement", "all_half", "dd"), 1)
+scAbsP("sens12_half_all_change_pct", pv("partial_achievement", "all_half", "change_pct"), 1)
+scAbsM("sens12_half_htn_all_change_M", pv("partial_achievement", "htn_half"), 1)
+# E. five-year delays: fewer deaths delayed
+dir_chk(pk[family == "implementation_delay", change], -1, "five-year delays")
+scAbsM("sens12_delay_htn_all_change_M", pv("implementation_delay", "htn_delay5"), 1)
+scAbsM("sens12_delay_sodium_all_change_M", pv("implementation_delay", "sodium_delay5"), 1)
+scAbsM("sens12_delay_tfa_all_change_M", pv("implementation_delay", "tfa_delay5"), 2)
+# F. adherence: lower limits fewer, upper limits more deaths delayed
+ad <- pk[family == "statin_adherence"]
+dir_chk(ad[grepl("lower", variant), change], -1, "lower adherence limits"); dir_chk(ad[grepl("upper", variant), change], +1, "upper adherence limits")
+set_sc("sens12_adh_all_max_M", max(abs(ad$change)) / 1e6, fmt_num(max(abs(ad$change)) / 1e6, 2), note = paste(sprintf("%s %.4fM", ad$variant, ad$change / 1e6), collapse = "; "))
+st1 <- S12[family == "statin_adherence" & scenario == "statins_only"]
+set_sc("sens12_adh_statins_range_pct", 100 * max(abs(st1$change_pct)), fmt_num(100 * max(abs(st1$change_pct)), 1),
+       note = paste(sprintf("%s %.2f%%", st1$variant, 100 * st1$change_pct), collapse = "; "))
+# Across all intervention variants: package deaths delayed and share of BAU
+set_sc("sens12_all_dd_range_M", min(pk$dd) / 1e6, sprintf("%s–%s", fmt_num(min(pk$dd) / 1e6, 1), fmt_num(max(pk$dd) / 1e6, 1)))
+set_sc("sens12_pct_bau_range", 100 * min(pk$pct_bau), sprintf("%s%%–%s%%", fmt_num(100 * min(pk$pct_bau), 1), fmt_num(100 * max(pk$pct_bau), 1)))
+# Ranking claim: hypertension control remains the single intervention with the most deaths delayed in every variant
+rank_ok <- all(vapply(split(S12, by = c("family", "variant")), function(x) {
+  dd_of <- function(i, s) { r <- x[scenario == s]; if (nrow(r)) r$dd else g(s_int, "dd", int = i) }
+  v <- c(HTN = dd_of("HTN", "bp_only"), Sodium = dd_of("Sodium", "sodium_only"), TFA = dd_of("TFA", "tfa_only"), Statins = dd_of("Statins", "statins_only"))
+  names(v)[which.max(v)] == "HTN" }, TRUE))
+check(rank_ok, "Results text: hypertension control is no longer the largest single intervention in every variant; revise the text")
+# Hemorrhagic stroke in the blood-pressure variants: share of the change in the package's deaths delayed
+bpv <- S12c[scenario == "all_four" & (family %in% c("sbp_target", "shared_pathway") | variant %in% c("htn_backloaded", "htn_s_shaped", "htn_half", "htn_delay5"))]
+hs <- bpv[, .(share = change[cause == "hstroke"] / sum(change)), by = .(family, variant)]
+check(all(is.finite(hs$share)) && all(hs$share > 0 & hs$share < 1), "Results text: hemorrhagic-stroke share of the change outside (0, 1); revise the text")
+set_sc("sens12_hstroke_share_range", 100 * min(hs$share), sprintf("%s%%–%s%%", fmt_num(100 * min(hs$share), 0), fmt_num(100 * max(hs$share), 0)),
+       note = paste(sprintf("%s %.1f%%", hs$variant, 100 * hs$share), collapse = "; "))
+
+knitr::kable(rbindlist(s12_prov), caption = "Stage-8 intervention family variants read for Table S12 (provenance checked above)")
+knitr::kable(S12all[, .(code, variant, int, dd_M = round(dd / 1e6, 3), dd_ref_M = round(dd_ref / 1e6, 3), change_M = round(change / 1e6, 3),
+                        change_pct = round(100 * change_pct, 2), pct_bau = round(100 * pct_bau, 2))],
+             caption = "Table S12 values (unrounded values are in the CSV)")
+knitr::kable(dcast(S12c[, .(family, variant, scenario, cause, change_M = round(change / 1e6, 3))], family + variant + scenario ~ cause,
+                   value.var = "change_M"),
+             caption = "Table S12: change in deaths delayed by cause (million), including hemorrhagic stroke in the blood-pressure scenarios")
 ```
 
 # 20. Table S9 and the math-supplement tables (static) with a check against the model code
@@ -1846,10 +2178,9 @@ bl_num <- function(pattern) {
   check(length(hit) >= 1, paste("stage-6 constant not found:", pattern))
   as.numeric(sub(pattern, "\\1", hit[length(hit)], perl = TRUE))
 }
-cf_line <- grep("cf_reduction_per_control = c\\(", mc_txt, value = TRUE)[1]
-cf_mc <- as.numeric(strsplit(sub(".*c\\(([^)]*)\\).*", "\\1", cf_line), ",")[[1]])
-tfa_lines <- grep("^\\s*age >= [0-9]+( & age <= [0-9]+)?, [0-9.]+,", mc_txt, value = TRUE)
-tfa_mc <- as.numeric(sub(".*, ([0-9.]+),\\s*$", "\\1", tfa_lines))
+# Model values: the resolved reference parameters of the production run (MP, section 2).
+cf_mc <- unname(MP$hypertension$cf_reduction_per_control[c("ihd", "istroke", "hstroke", "hhd")])
+tfa_mc <- MP$tfa$rr_by_age$rr
 ett_tot <- ETT[SBP_Category == "Total" & Cause %in% c("Coronary heart disease", "Stroke", "Heart failure"), setNames(RR, Cause)]
 param_chk <- data.table(
   item = c(paste("CF reduction factor", c("IHD", "Ischemic stroke", "Hemorrhagic stroke", "HHD")),
@@ -1866,14 +2197,13 @@ param_chk <- data.table(
                  # 2026-11 wording revision: Table 1 statin IR (was 0.78) and the math-text parameters (were the code
                  # defaults 1, 1, 2025, 2050, 2025, 2027, 0.1) now state the run values; w_DM is described as
                  # country-specific diabetes prevalence (NA here).
-                 0.74, 0.83, 0.73, 0.72, 0.575, 0.664, 2026, 2040, 2026, 2028, NA, 0.5, 2040, 0.3, 2030, 2028, 0.6, 2050),
+                 # 2026-12: secondary-prevention adherence corrected from 0.664 to 0.644 (Basios et al. 2025).
+                 0.74, 0.83, 0.73, 0.72, 0.575, 0.644, 2026, 2040, 2026, 2028, NA, 0.5, 2040, 0.3, 2030, 2028, 0.6, 2050),
   model_code = c(cf_mc[1:4], tfa_mc,
-                 mc_num("rr_ir_ihd\\s*<-\\s*([0-9.]+)"), mc_num("rr_ir_istroke\\s*<-\\s*([0-9.]+)"),
-                 mc_num("rr_cf_ihd\\s*<-\\s*([0-9.]+)"), mc_num("rr_cf_istroke\\s*<-\\s*([0-9.]+)"),
-                 mc_num("prop_athero_stroke\\s*=\\s*([0-9.]+)"),
-                 mc_num("intervention_rates\\[CF > ([0-9.]+), CF"), mc_num("intervention_rates\\[IR > ([0-9.]+), IR"),
+                 MP$statins$rr$ir_ihd, MP$statins$rr$ir_istroke, MP$statins$rr$cf_ihd, MP$statins$rr$cf_istroke,
+                 MP$statins$prop_athero_stroke, MP$guards$post_intervention_cap, MP$guards$post_intervention_cap,
                  bl_num("b_rates\\[covid\\.mx>=1, covid\\.mx:=([0-9.]+)\\]"),
-                 mc_num("rr_ir_ihd\\s*<-\\s*([0-9.]+)"), ett_tot[["Coronary heart disease"]], ett_tot[["Stroke"]], ett_tot[["Heart failure"]],
+                 MP$statins$rr$ir_ihd, ett_tot[["Coronary heart disease"]], ett_tot[["Stroke"]], ett_tot[["Heart failure"]],
                  mp$adherence_ir, mp$adherence_cf, mp$control_start_year, mp$control_target_year, mp$saltyear1,
                  mp$tfa_policy_start_year, NA, mp$target_control, mp$control_target_year, mp$salteff, mp$saltyear2,
                  mp$tfa_policy_start_year, mp$statin_target_coverage, mp$statin_target_year),
@@ -1882,7 +2212,7 @@ param_chk <- data.table(
                  "run value (function default 1)", "run value (function default 1)", "run value", "run value", "run value",
                  "run value (function default 2027)", "country-specific diabetes prevalence in the run (function default 0.1)",
                  rep("run value", 7)))
-check(length(tfa_mc) == nrow(math_tab$Math_TFA_RR), "TFA RR lines in the model code do not match the table length")
+check(length(tfa_mc) == nrow(math_tab$Math_TFA_RR), "TFA RRs of the model parameters do not match the table length")
 param_chk[, match := ifelse(is.na(model_code), "n/a", ifelse(abs(manuscript - model_code) < 1e-9, "yes", "NO"))]
 knitr::kable(param_chk, caption = "Manuscript parameter values vs model code")
 knitr::kable(data.table(table = names(math_in_ms), verbatim_in_manuscript = math_in_ms), caption = "Math tables still verbatim in the manuscript")
@@ -2306,6 +2636,12 @@ inputs_md5 <- rbind(
     tfb <- tempfile(); writeLines(paste(basename(s8_files[[b]]), md5(s8_files[[b]])), tfb)
     data.table(file = sprintf(c("output/uncertainty/dsa/out_model_%s/out_model/model_output_part_*.rds", "output/uncertainty/dsa/out_model_%s/dsa_manifest.rds"), b),
                n = c(length(s8_files[[b]]), 1L), md5 = c(md5(tfb), md5(file.path(s8_dsa[block == b, dir], "dsa_manifest.rds"))))
+  })),
+  # stage-8 intervention families (Table S12, Figure S7): engine check, variant manifests and aggregates (country-file md5s are in the manifests)
+  data.table(file = "output/uncertainty/dsa/engine_check/engine_check_manifest.rds", n = 1L, md5 = ec_md5),
+  rbindlist(lapply(names(s12_prov), function(k) {
+    f <- file.path(s12_root, k, c("variant_manifest.rds", "aggregates.rds"))
+    data.table(file = sprintf("output/uncertainty/dsa/%s/%s", k, basename(f)), n = 1L, md5 = md5(f))
   })))
 provenance <- list(
   inventory = inventory, input_legend = input_legend, inputs_md5 = inputs_md5, model_log = mo_log,
@@ -2320,13 +2656,20 @@ provenance <- list(
                                                      percent_5y = who_std_pct_5y, percent_95plus = who_std_pct_95plus,
                                                      single_age_weights = who_std)),
   model_run = list(run_id = MRM$run_id, started = MRM$started, completed = MRM$completed, baseline = MRM$baseline,
-                   runner_md5 = MRM$runner_md5, master_md5 = MRM$master_md5),
+                   runner_md5 = MRM$runner_md5, engine_md5 = MRM$engine_md5, params_md5 = MRM$params_md5,
+                   params_fingerprint = MRM$params_fingerprint, params_config = MRM$params_config, master_md5 = MRM$master_md5),
   sensitivity = list(window = win_cum, blocks = s8_dsa, labels = s8_lab, runs = s8_prov, model_log = s8_log,
                      manifests = lapply(s8_man, function(M) M[c("run_id", "started", "stage7_started", "completed", "switches", "trend_config",
                                                                 "calibration_run_id", "runner_md5", "master_md5", "production", "input_files",
                                                                 "trend_files", "code_files", "foresight", "invariant", "expected_countries",
                                                                 "scenarios", "reporting_window", "workers", "stage7_minutes", "validation", "session")]),
                      baselines = lapply(s8_man, function(M) M$baseline)),
+  intervention_sensitivity = list(window = win_cum, families = s12_fam, variants = rbindlist(s12_prov), labels = s12_short,
+                                  engine_check = EC[c("run_id", "completed", "code_md5", "production", "n_countries", "n_identical_files",
+                                                      "n_identical_content", "fingerprints", "checks")],
+                                  reference = list(run_id = MRM$run_id, params_fingerprint = MRM$params_fingerprint,
+                                                   adherence = c(primary = mp$adherence_ir, secondary = mp$adherence_cf))),
+  model_parameters = MP,
   parameter_check = param_chk,
   session = list(R = R.version.string, packages = vapply(req_pkgs, function(p) as.character(packageVersion(p)), "")))
 save_rds(provenance, "provenance.rds")
@@ -2341,9 +2684,10 @@ data from row 4, a blank row, `Notes:`, then a `Cell status:` legend. Titles and
 wb_meta <- data.table(
   sheet = c("T1_Scenarios", "T2_DeathsDelayed", "TS1_Regions", "TS2_CompareIntervention", "TS3_CompareCountry", "TS4_ModelCompare",
             "TS5_Premature_Sex", "TS6_Premature_Top30", "TS7_ByCountry", "TS8_Sensitivity", "TS9_Assumptions",
-            "TS10_Calibration", "TS10_Calibration_Detail", "TS11_MortalityForecast"),
-  item = c("Table 1", "Table 2", paste0("Table S", 1:10), "Table S10 (companion)", "Table S11"),
-  location = c("Main text", "Main text", rep("Supplement", 12)),
+            "TS10_Calibration", "TS10_Calibration_Detail", "TS11_MortalityForecast", "TS12_SensitivityInterventions",
+            "TS12_Sensitivity_ByCause"),
+  item = c("Table 1", "Table 2", paste0("Table S", 1:10), "Table S10 (companion)", "Table S11", "Table S12", "Table S12 (companion)"),
+  location = c("Main text", "Main text", rep("Supplement", 14)),
   title = c("Intervention scenarios", "Deaths That Could Be Delayed by Different Interventions and Causes (Million)",
             "List of countries in each region.",
             "Estimated Deaths Delayed (Millions) From Scalable Cardiovascular Prevention Interventions: Comparison With Prior Global Modeling Studies by intervention",
@@ -2357,7 +2701,9 @@ wb_meta <- data.table(
             sprintf("In-sample calibration performance: weighted absolute percentage error and aggregate bias of deaths and prevalent cases before and after calibration, %s", yrs_txt(fit_years)),
             sprintf("In-sample calibration performance by location, measure, cause and sex, every calibrated location, %s (machine-readable companion to Table S10)", yrs_txt(fit_years)),
             sprintf("Global mortality forecast: %s-%s holdout errors of the unreconciled and reconciled forecasts and projected change in age-standardized mortality, 2019-2050",
-                    min(mf_meta$holdout$test), max(mf_meta$holdout$test))),
+                    min(mf_meta$holdout$test), max(mf_meta$holdout$test)),
+            sprintf("Intervention sensitivity analyses: cumulative deaths delayed, %d-%d, and change from the reference (million)", min(win_cum), max(win_cum)),
+            sprintf("Intervention sensitivity analyses by cause, %d-%d (machine-readable companion to Table S12)", min(win_cum), max(win_cum))),
   notes = c(
     "Modeled interventions are summarized with their target levels, affected outcomes, and scale-up trajectories. Baseline (2025) and target values are population-weighted using 2019 population estimates from UN-WPP 2024.",
     "Results are shown for all CVDs combined and for major causes, including hypertensive heart disease, hemorrhagic stroke, ischemic heart disease, and ischemic stroke. Column 3 presents projected deaths under each intervention modeled separately; these values reflect the full effect of each intervention on its own and should not be interpreted as contributions to the combined package. Rows labeled “All Interventions” represent the multiplicative joint impact of implementing all four interventions simultaneously across all causes. The final column expresses the proportional reduction as deaths delayed divided by projected deaths under business as usual.",
@@ -2378,18 +2724,22 @@ wb_meta <- data.table(
     sprintf("Every location calibrated in run %s (In manuscript = reported in Table S10). Observed = %s %s; Uncalibrated and Calibrated = joint cohort runs. WAPE and bias as in Table S10.",
             CALS$run_id, cfgc$target_source, cfgc$target_metric),
     sprintf("Global rates aggregated over the %d locations of the model inputs (GBD 2023 rates x UN-WPP 2024 population). Holdout: base forecasts fitted on %s only, forecast and reconciled for %s, %d single-age x year cells per sex and series (ages 20-95+). RMSE = root mean squared error over those cells, of log rates (shown) and of rates (CSV). Base = unreconciled Lee-Carter / damped-ETS forecast; reconciled = minimum-trace reconciliation of the six series. ASMR: WHO World Standard Population 2000-2025 rescaled to ages 20-95+; 2019 observed vs 2050 reconciled forecast (base forecast in the CSV). Forecast run %s.",
-            mf_meta$n_locations, yrs_txt(mf_meta$holdout$train), yrs_txt(mf_meta$holdout$test), mf_n_cells, trend_id)))
+            mf_meta$n_locations, yrs_txt(mf_meta$holdout$train), yrs_txt(mf_meta$holdout$test), mf_n_cells, trend_id),
+    sprintf(paste("Deterministic one-at-a-time scenario analyses (and one package scenario, all four at 50%%), %d-%d, 190 countries, ages 20-95+, four CVD causes. Each intervention variant changes only the listed setting and is compared with the production business-as-usual run (BAU, %s million deaths); reference = the corrected reference run %s (statin adherence %.3f primary, %.3f secondary). Deaths delayed = BAU - intervention deaths; change = variant - reference deaths delayed of the same intervention; %% of BAU = deaths delayed / BAU. Unaffected interventions and BAU come from the reference run, which the engine used by the variants reproduces exactly (engine check %s). The mortality-trend rows repeat the package rows of Table S8, each against its own BAU. Variant runs: %s."),
+            min(win_cum), max(win_cum), fmt_num(g(s_int, "bau", int = "All") / 1e6, 1), MRM$run_id, mp$adherence_ir, mp$adherence_cf, EC$run_id,
+            paste(sprintf("%s %s", names(s12_prov), vapply(s12_prov, `[[`, "", "run_id")), collapse = "; ")),
+    "Rows: every intervention variant x simulated scenario x cause; units million deaths, 2026-2050; sums to the rows of Table S12."))
 fig_meta <- data.table(
   figure = c("Figure 1", "Figure 1", "Figure 2", "Figure 3", "Figure 3", "Figure 4", rep("Figure S1", 4), "Figure S2", "Figure S2",
-             "Figure S3", "Figure S4", "Figure S4", "Figure S5", "Figure S6"),
+             "Figure S3", "Figure S4", "Figure S4", "Figure S5", "Figure S6", "Figure S7"),
   panel = c("A (annual)", "B (cumulative)", "-", "A (female)", "B (male)", "-", "A (hypertension control)", "B (sodium)", "C (TFA)",
-            "D (statins)", "A (required AROC)", "B (historical changes)", "-", "A (ASMR index)", "B (deaths)", "-", "-"),
+            "D (statins)", "A (required AROC)", "B (historical changes)", "-", "A (ASMR index)", "B (deaths)", "-", "-", "-"),
   file = c("fig1a_annual_deaths_delayed.png", "fig1b_cumulative_deaths_delayed.png", "fig2_deaths_delayed_sex_age.png",
            "fig3a_map_pct_delayed_female.png", "fig3b_map_pct_delayed_male.png", "fig4_deaths_delayed_sex_age_region.png",
            "figS1a_traj_hypertension_control.png", "figS1b_traj_sodium.png", "figS1c_traj_tfa.png", "figS1d_traj_statins.png",
            "figS2a_required_htn_scaleup.png", "figS2b_historical_cascade_changes.png", "figS3_asmr_by_cause.png",
            "figS4a_asmr_index_vs_foresight.png", "figS4b_deaths_vs_foresight.png", "figS5_deaths_vs_unwpp.png",
-           "figS6_calibration_fit.png"),
+           "figS6_calibration_fit.png", "figS7_tornado_sensitivity.png"),
   title = c(rep("Deaths that could be delayed by time and intervention, 2026-2050", 2),
             "Deaths that could be delayed by sex, age, and intervention, 2026-2050",
             rep("Proportion of Deaths Delayed by Country and Sex Compared to the Business-as-Usual Scenario (2026–2050)", 2),
@@ -2399,8 +2749,9 @@ fig_meta <- data.table(
             "Age-Standardized Mortality Rates by Cause Intervention Scenario, 2000-2050",
             rep("Comparison of Mortality Estimates and Forecasts vs GBD 2019 Foresight, 2000-2050", 2),
             "Comparison of Global Death Estimates and Projections by Sex: Current Study vs UN-WPP 2024, 2000–2050",
-            sprintf("In-sample calibration fit: annual deaths and prevalent cases, GBD 2023 targets vs uncalibrated and calibrated model, %s", yrs_txt(fit_years))),
-  location = c(rep("Main text", 6), rep("Supplement", 11)),
+            sprintf("In-sample calibration fit: annual deaths and prevalent cases, GBD 2023 targets vs uncalibrated and calibrated model, %s", yrs_txt(fit_years)),
+            sprintf("Change in cumulative deaths delayed by the four-intervention package under alternative assumptions, %d-%d", min(win_cum), max(win_cum))),
+  location = c(rep("Main text", 6), rep("Supplement", 12)),
   notes = c(rep("Stacked area plots show the impact of each of the four interventions compared with business-as-usual. The top panel presents annual deaths delayed, while the bottom panel shows cumulative deaths delayed over time. Results are for the adult population aged 20+.", 2),
             "Deaths from the adult population aged 20+.",
             rep("Maps show the percentage reduction in cardiovascular deaths under the combined intervention scenario relative to the business-as-usual comparator. Results are presented separately for females (top) and males (bottom).", 2),
@@ -2410,7 +2761,8 @@ fig_meta <- data.table(
             "Age-standardized mortality rates per 100,000, 2000-2050, both sexes, WHO World Standard Population 2000-2025 rescaled to ages 20-95+. 2000-2018: rates implied by the model inputs (not simulated); 2019-2050: model deaths / model population for each scenario (the model applies each cohort's entry-age rates and records deaths at the next age, so its age-specific rates are those of the previous single age). Other causes = background deaths of the shared population, including COVID-19 excess mortality in 2020-2021; through 2019 they exclude dementia deaths, from 2020 they do not.",
             rep("Top: ASMR indices (each series' 2019 = 100), both sexes: this study's Global population rates (observed to 2019, reconciled forecast), this study's BAU simulation, and GBD 2019 Foresight age-standardized rates. Bottom: deaths, ages 20+: 2000-2018 implied by the model inputs (not simulated), 2019-2050 BAU simulation, GBD 2019 Foresight. Forecast-to-forecast comparisons, not validation.", 2),
             "Total adult deaths by sex: deaths implied by the model inputs 2000-2018 (not simulated), BAU simulation 2019-2050, UN-WPP 2024. The model's other-cause rate excludes dementia deaths through 2019 (stage-1 definition) and includes them from 2020 (coherent residual).",
-            "In sample: sums over the manuscript countries, both sexes and ages 20-95+, fitting window only. Aggregate agreement can conceal errors in individual countries, sexes and age bands (Table S10)."))
+            "In sample: sums over the manuscript countries, both sexes and ages 20-95+, fitting window only. Aggregate agreement can conceal errors in individual countries, sexes and age bands (Table S10).",
+            "Deterministic scenario differences (package rows of Table S12), not confidence intervals for projected deaths; bar length depends on the range chosen for each setting as well as on the model's sensitivity. Intervention variants are compared with the reference package under the same BAU; trend alternatives with the base case, each against its own BAU."))
 fig_meta[, status := inventory[match(file, id), status]]
 check(!anyNA(fig_meta$status), "figure missing from the inventory")
 check(all(fig_meta[status == "reproduced", file] %in% names(FIG_DONE)), "a reproduced figure was not saved")
@@ -2562,7 +2914,23 @@ chk <- list(
   "Table S8: sensitivity scalars equal the All rows" =
     all(abs(c(SC$sens_no_trend_dd_M$value, SC$sens_lc_dd_M$value, SC$sens_foresight_dd_M$value) -
               ts8[int == "All"][match(c("no_trends", "lc", "ihme_foresight"), block), dd / 1e6]) < 1e-12) &&
-    abs(SC$sens_pct_range$value - 100 * min(ts8[int == "All", pct])) < 1e-12)
+    abs(SC$sens_pct_range$value - 100 * min(ts8[int == "All", pct])) < 1e-12,
+  "manuscript parameter values equal the resolved model parameters (section 20)" = all(param_chk$match != "NO"),
+  "Table S12: every reported variant of the six families, complete and validated (section 19b)" =
+    nrow(S12[, .N, by = .(family, variant)]) == sum(s12_fam$n_variants) && setequal(unique(S12$family), s12_fam$family),
+  "Table S12: reference rows equal the main results (Table 2) and one BAU for the intervention variants" =
+    ref_chk[, max(abs(dd_ref - dd) / dd)] < 1e-9 && TB$TS12_SensitivityInterventions$csv[Type != "trend assumptions (own BAU)", uniqueN(`Baseline Deaths (M)`)] == 1L,
+  "Table S12: trend rows equal the Table S8 All rows" = local({
+    x <- TB$TS12_SensitivityInterventions$csv[Type == "trend assumptions (own BAU)"]
+    y <- ts8[block != "base" & int == "All"][match(sub("^trend/", "", x$Variant), block)]
+    nrow(x) == 3L && max(abs(x$`Deaths Delayed (M)` - y$dd / 1e6), abs(x$`Baseline Deaths (M)` - y$bau / 1e6)) < 1e-12 }),
+  "Table S12: DD = BAU - intervention deaths, change = DD - reference DD in every row" = local({
+    x <- TB$TS12_SensitivityInterventions$csv
+    max(abs(x$`Baseline Deaths (M)` - x$`Intervention Deaths (M)` - x$`Deaths Delayed (M)`)) < 1e-9 &&
+      max(abs(x$`Change in Deaths Delayed (M)` - (x$`Deaths Delayed (M)` - x$`Reference Deaths Delayed (M)`))) < 1e-9 }),
+  "Table S12: cause rows of the companion sum to the table rows" =
+    abs(sum(TB$TS12_Sensitivity_ByCause$csv$`Deaths Delayed (M)`) - S12[, sum(dd)] / 1e6) < 1e-6,
+  "Figure S7: one bar per package row of Table S12" = nrow(PD$figS7) == TB$TS12_SensitivityInterventions$csv[Intervention == int_label[["All"]], .N])
 integrity <- data.table(check = names(chk), passed = unlist(chk))
 knitr::kable(integrity, caption = "Integrity checks")
 check(all(integrity$passed), paste("integrity checks failed:", paste(integrity[!(passed), check], collapse = "; ")))
